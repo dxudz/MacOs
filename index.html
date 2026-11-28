@@ -27,7 +27,8 @@ button{background:none;border:0;cursor:pointer}
 .dots{display:flex;gap:8px}.dots i,.d{width:13px;height:13px;border-radius:50%;display:block}
 .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
 .hero{position:relative;overflow:hidden;isolation:isolate;border-radius:52px;padding:58px 38px 36px}
-.hero:before{content:"";position:absolute;inset:-30px;z-index:-2;background:url(source/header.jpg) center/cover;filter:blur(14px) saturate(1.25)}
+.hero:before{content:"";position:absolute;inset:-24px;z-index:-2;background:url(source/header.jpg) center/cover;filter:blur(3px) saturate(1.25);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.15) translate(-2.5%,-2%)}}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,18,34,.3),rgba(20,18,34,.72))}
 .hero .dots{position:absolute;top:22px;left:28px}
 .hero .ttl{position:absolute;top:20px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:#9db0dc;pointer-events:none}
@@ -160,6 +161,40 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:600}
  .tb{cursor:default}#stage{padding-top:20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ---- hover & micro-interactions ---- */
+.show{transition:transform .25s,border-color .25s,background .25s,box-shadow .25s}
+.ch2{transition:transform .15s,background .15s,color .15s}
+.cv{transition:transform .3s cubic-bezier(.2,.9,.3,1.3),box-shadow .3s}
+.ib,.rqb,.pill,.btn{transition:transform .15s,background .15s,box-shadow .2s,border-color .15s,color .15s}
+.sb button{transition:background .15s,transform .15s,color .15s}
+.nx{transition:transform .2s,background .2s;border-radius:10px}
+.en:before{transition:transform .25s,box-shadow .25s}
+.rq,.fr{transition:transform .2s,background .2s}
+.srch,.mh>input,.pad input,.pad textarea{transition:border-color .2s,box-shadow .25s,background .2s}
+.srch:focus,.mh>input:focus,.pad input:focus,.pad textarea:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 4px rgba(255,159,46,.2)}
+.card.glass,.hd,#mus{transition:transform .3s cubic-bezier(.2,.9,.3,1),box-shadow .3s}
+#bar button{position:relative}#bar button:after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;border-radius:1px;background:currentColor;transform:scaleX(0);transition:transform .22s}
+.d{display:grid;place-items:center;font:700 9px/1 var(--sans);color:rgba(0,0,0,.6)}
+#dock a,#dock button{transition:transform .22s cubic-bezier(.3,1.7,.5,1)}
+@media(hover:hover){
+ .show:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.26);background:rgba(255,255,255,.07);box-shadow:0 14px 34px rgba(0,0,0,.3)}
+ .show:hover .cv{transform:scale(1.05) rotate(-1.5deg);box-shadow:0 12px 28px rgba(0,0,0,.55)}
+ .en:hover:before{transform:scale(1.4);box-shadow:0 0 0 5px rgba(165,184,90,.25)}
+ a.ch2:hover,.ch2:hover{transform:translateY(-2px)}
+ .ib:hover{transform:scale(1.12) rotate(-6deg)}.rqb:hover{transform:translateY(-2px);border-color:#fff}.rqb.a:hover{background:#a2b55a}
+ .pill:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+ .btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(255,159,46,.4)}
+ .sb button:hover{background:rgba(255,255,255,.08);transform:translateX(3px)}.sb button.on:hover{background:rgba(255,255,255,.14)}
+ .tg:hover{transform:scale(1.1)}.show.c .tg:hover{transform:rotate(180deg) scale(1.1)}
+ .nx:hover{background:rgba(255,255,255,.08);transform:translateX(4px)}
+ .ctl button:hover{transform:scale(1.15)}.ctl button{transition:transform .15s,background .15s}
+ .card.glass:hover,#mus:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 30px 64px rgba(0,0,0,.35)}
+ .ic:hover em,.hd:hover em{color:#fff}.hd:hover{transform:translateY(-3px)}.hd:hover img{transform:scale(1.08)}.hd img{transition:transform .2s}
+ .rq:hover,.fr:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}
+ #bar button:hover:after{transform:scaleX(1)}#bar button:hover{text-decoration:none}
+ .tb:hover .r:after{content:"×"}.tb:hover .y:after{content:"–"}.tb:hover .g:after{content:"+"}
+ .tb .d:hover{filter:brightness(1.15)}
+}
 </style>
 </head>
 <body>
@@ -215,6 +250,9 @@ function pDate(s){s=(s||'').trim();let m,y=0,mo=0,d=0;
   const mm=MO.findIndex(x=>s.toLowerCase().includes(x))+1,dd=/\b(\d{1,2})\b/.exec(s.replace(yy[0],''));
   return{k:+yy[1]*1e4+mm*100+(dd?+dd[1]:0),txt:s}}
 const cmp=(f,dir)=>(a,b)=>{const x=f(a),y=f(b);if(x==null)return y==null?0:1;if(y==null)return -1;return dir*(x-y)}; // undated always last
+const RES=/^(SD|HD|FHD|UHD|[1-9]\d?K|\d{3,4}[PI])$/,STOP=new Set(['SMALLS','SMALL','NO','AND','WITH','THE','OF','ONLY','PLUS','BONUS']);
+const fmtTokens=f=>[...new Set((String(f||'').toUpperCase().match(/[A-Z0-9]+/g)||[]))].filter(x=>x.length>=2&&x.length<=6&&!STOP.has(x)&&!/^\d+$/.test(x));
+const resRank=x=>({SD:480,HD:720,FHD:1080,UHD:2160})[x]||(/K$/.test(x)?parseInt(x)*540:parseInt(x)||0);
 const sortKey=t=>t.replace(/^(the|a|an)\s+/i,'').toLowerCase();
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}};
 async function load(k){
@@ -232,25 +270,38 @@ function parseSite(t){const o={about:[],track:[]};
 // videos/audios/wishlist: blank line between recordings. Line 1 = title, then (any order, all optional):
 //   flag lines ("Never Gift", "NFT until <date>", "Subtitles (en)"), "Location | Month Year | Master | Format (Res), Size",
 //   "Cast:", "Notes:", "More Details:", "Added:", and an Encora URL. Lines starting with // are ignored.
+const TAGSTART=/^(never|always)\s+gift|^nft\b|^not for trade|^subs?\b|^subtitles?/i;
+// End of the date mentioned in a tag ("until November 5, 2026", "til 11/5/2026", "until May 2027", "until 2027"...), or null.
+function untilDate(x){let m;const mi=w=>MO.indexOf(w.slice(0,3).toLowerCase())+1,end=(y,mo,d)=>+(d?new Date(y,mo-1,d+1):mo?new Date(y,mo,1):new Date(y+1,0,1));
+  if((m=/\b([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/.exec(x))&&mi(m[1]))return end(+m[3],mi(m[1]),+m[2]);
+  if((m=/\b(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})\b/.exec(x))&&mi(m[2]))return end(+m[3],mi(m[2]),+m[1]);
+  if(m=/\b(\d{1,2})\/(\d{1,2})\/(\d{2,4})\b/.exec(x)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;if(a>12)[a,b]=[b,a];return end(y,a,b)}
+  if(m=/\b(\d{4})-(\d{2})-(\d{2})\b/.exec(x))return end(+m[1],+m[2],+m[3]);
+  if((m=/\b([A-Za-z]{3,9})\.?,?\s+(\d{4})\b/.exec(x))&&mi(m[1]))return end(+m[2],mi(m[1]),0);
+  if(m=/\b(20\d\d)\b/.exec(x))return end(+m[1],0,0);
+  return null}
+// Every comma-separated piece of a tag line becomes its own tag, shown as typed. Meaning is only used for colour/behaviour:
+//   anything with "NFT" / "not for trade": red while active (no date, or date not passed yet), green once the date has passed
+//   anything with "gift": red if "never" comes first, green if "always" comes first, grey otherwise
+//   "Subtitles (xx)": subtitles filter · everything else: grey tag
+function addTags(e,l){
+  for(const x of l.split(/,(?!\s*\d{4})|;/).map(y=>y.trim()).filter(Boolean)){let m;
+    if(m=/^(?:subtitles?|subs?)\b\s*[:(\-]?\s*([^)]*)\)?$/i.exec(x)){const v=m[1].trim();e.subs=v.toUpperCase()||'Y';e.tags.push({t:'Subtitles'+(v?` (${v})`:''),tone:'grey'});continue}
+    if(/\bnft\b|not for trade/i.test(x)){const d=untilDate(x),on=!d||d>Date.now();e.tags.push({t:x,tone:on?'red':'green'});if(on)e.nft=1;continue}
+    if(/\bgift\b/i.test(x)){const n=x.search(/\bnever\b/i),a=x.search(/\balways\b/i);e.tags.push({t:x,tone:a>=0&&(n<0||a<n)?'green':n>=0?'red':'grey'});continue}
+    e.tags.push({t:x,tone:'grey'})}}
 function parseShows(t,kind){const shows=[];let i=0;
   for(const blk of t.split(/\n\s*\n/)){
     const ls=blk.split('\n').map(x=>x.trim()).filter(l=>l&&!l.startsWith('//'));if(!ls.length)continue;
-    const e={kind,i:i++},sh={title:ls.shift(),entries:[e]};let last=null,info=false,never=0,until=null;
+    const e={kind,i:i++,tags:[],nft:0},sh={title:ls.shift(),entries:[e]};let last=null,info=false;
     for(const l of ls){let m;
       if(m=/^(cast|notes|more details|added):\s*(.*)$/i.exec(l)){last=m[1].toLowerCase().replace('more details','details');e[last]=m[2]}
       else if(/^https?:\/\//i.test(l))e.encora=l;
       else if(!info&&l.includes('|')){info=true;last=null;const p=l.split('|').map(x=>x.trim());
         e.venue=p[0]||'';const pd=pDate(p[1]);e.date=pd?pd.txt:(p[1]||'');e.dk=pd?pd.k:null;e.master=p[2]||'';
         const f=p[3]||'',z=/(?:,\s*|^|\s)([\d.,]+\s*(?:KB|MB|GB|TB))\s*$/i.exec(f);if(z){e.size=normSize(z[1]);e.format=f.slice(0,z.index).replace(/[,\s]+$/,'')}else e.format=f}
-      else if(!info){for(const x of l.split(/,(?!\s*\d{4})/).map(y=>y.trim())){
-        if(m=/^subtitles?\s*\(([^)]+)\)/i.exec(x))e.subs=m[1].toUpperCase();
-        else if(/^never gift/i.test(x))never=1;
-        else if(/^nft$/i.test(x))e.nftOn=1;
-        else if(m=/^nft\s+until\s+(.+)$/i.exec(x))until=m[1]}}
+      else if(!info||(l.length<90&&TAGSTART.test(l)))addTags(e,l);   // tag lines: anywhere before the info line, or a short tag-looking line after it
       else if(last)e[last]+=' '+l}
-    // "NFT until <date>" stops counting once that date has passed
-    if(never)e.never=1;if(until){e.nftUntil=until;const d=Date.parse(until);if(!d||d+864e5>Date.now())e.nftOn=1}
-    e.nft=e.never||e.nftOn?1:0;   // locked: can't be requested or copied
     shows.push(sh)}
   return shows}
 function merge(...lists){const m=new Map();
@@ -336,14 +387,11 @@ function matches(k,e,sh){const s=LS[k];
   if(s.flt!=='all'&&(e.kind||'video')!==s.flt)return false;
   if(s.subs&&!e.subs)return false;
   if(s.nft&&e.nft)return false;
-  if(s.ft.size){const f=(e.format||'').toUpperCase();if(![...s.ft].some(x=>new RegExp('\\b'+x+'\\b').test(f)))return false}
-  if(s.q){const h=(sh.title+' '+Object.values(e).join(' ')).toLowerCase();if(!s.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
+  if(s.ft.size){const t=fmtTokens(e.format);if(![...s.ft].some(x=>t.includes(x)))return false}
+  if(s.q){const h=(sh.title+' '+Object.values(e).join(' ')+' '+(e.tags||[]).map(t=>t.t).join(' ')).toLowerCase();if(!s.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true}
-function chips(e){const a=[],b=[];
-  if(e.never)a.push('<span class="ch2 n">NEVER GIFT</span>');
-  if(e.nftUntil)a.push(`<span class="ch2 ${e.nftOn?'u':'x'}">NFT UNTIL ${esc(e.nftUntil.toUpperCase())}</span>`);
-  else if(e.nftOn)a.push('<span class="ch2 u">NFT</span>');
-  if(e.subs)a.push(`<span class="ch2">SUBTITLES (${esc(e.subs)})</span>`);
+function chips(e){
+  const a=(e.tags||[]).map(t=>`<span class="ch2 ${t.tone==='red'?'n':t.tone==='green'?'u':''}">${esc(t.t.toUpperCase())}</span>`),b=[];
   if(e.encora){const m=/recordings\/(\d+)/.exec(e.encora);a.push(`<a class="ch2" target="_blank" rel="noopener" href="${esc(e.encora)}">ENCORA${m?' #'+m[1]:''}</a>`)}
   if(e.master)b.push(`<span class="ch2 m"><u>MASTER</u>${esc(e.master)}</span>`);
   if(e.format||e.size)b.push(`<span class="ch2">${esc([e.format,e.size].filter(Boolean).join(' · '))}</span>`);
@@ -360,9 +408,11 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   else shows.sort((a,b)=>cmp(f,dir)(a.entries[0],b.entries[0]));
   const L=t=>{const c=sortKey(t)[0].toUpperCase();return/[A-Z]/.test(c)?c:'#'},have=new Set(shows.map(x=>L(x.title)));
   const cnt=f=>flat.filter(f).length,B=(a,l,on,n,ic='')=>`<button class="${on?'on':''}" data-act="${a}">${ic}${l}${n!=null?`<span>${n}</span>`:''}</button>`;
+  const fc={};flat.forEach(e=>fmtTokens(e.format).forEach(x=>fc[x]=(fc[x]||0)+1));
+  const fts=[...Object.keys(fc).filter(x=>!RES.test(x)).sort((a,b)=>fc[b]-fc[a]||a.localeCompare(b)),...Object.keys(fc).filter(x=>RES.test(x)).sort((a,b)=>resRank(a)-resRank(b))];
   const so=[['az','A to Z'],['recent','Recently added'],['new','Newest'],['old','Oldest']];
   $('#sb-'+k).innerHTML=`<h6>SORT BY</h6>${so.map(([a,l])=>B(`sort:${k}|${a}`,l,by===a)).join('')}${k==='collection'?B(`subs:${k}`,'Has subtitles',s.subs)+B(`nft:${k}`,'Remove NFTs',s.nft):''}
-   <h6>FILETYPES</h6><div>${['VOB','MKV','MP4','HD','4K'].map(x=>`<button class="ch ${s.ft.has(x)?'on':''}" data-act="ft:${k}|${x}">${x}</button>`).join('')}</div>
+   ${fts.length?`<h6>FILETYPES</h6><div>${fts.map(x=>`<button class="ch ${s.ft.has(x)?'on':''}" data-act="ft:${k}|${x}">${x}<span>${fc[x]}</span></button>`).join('')}</div>`:''}
    <h6>FILTER</h6>${B(`flt:${k}|all`,'All Shows',s.flt==='all',flat.length)}${B(`flt:${k}|video`,'Videos',s.flt==='video',cnt(e=>e.kind!=='audio'))}${B(`flt:${k}|audio`,'Audios',s.flt==='audio',cnt(e=>e.kind==='audio'))}
    <div class="nt">${D.site['notes_'+k]?`<b>My Notes</b> ${esc(D.site['notes_'+k])}`:''}</div>`;
   $('#hd-'+k).textContent=({all:'All Shows',video:'Videos',audio:'Audios'})[s.flt];
