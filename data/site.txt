@@ -6,7 +6,7 @@ updated: November 25, 2026
 welcome: Hello, welcome to my page! I've been trading since October 2026! Just a uni student with apparently too much time on my hands :)||Please check out "Contact & Rules" for more information!
 email: wiredpossum4@gmail.com
 reddit: u/WiredPossum4
-encora: https://encora.it/WiredPossum4
+encora: https://encora.it/traders/wiredpossum4
 drive_total: 500GB
 drive_note: Just keeping track :)
 notes_collection: I try my best to keep my list up-to-date, but some things might slip through. Please contact me if there are any errors in the file's info!
