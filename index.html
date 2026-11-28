@@ -27,7 +27,7 @@ button{background:none;border:0;cursor:pointer}
 #stage{position:absolute;top:30px;bottom:0;left:0;right:0;overflow:auto;padding:70px 20px 110px}
 .col{width:min(860px,100%);margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .glass{background:var(--glass);backdrop-filter:blur(26px) saturate(1.4);border:1px solid var(--line);border-radius:18px}
-.hero{position:relative;overflow:hidden;padding:48px 28px 26px;background:linear-gradient(rgba(20,20,26,.55),rgba(20,20,26,.8)),url(source/header.jpg) center/cover}
+.hero{position:relative;overflow:hidden;border-radius:38px;padding:48px 28px 26px;background:linear-gradient(rgba(20,20,26,.55),rgba(20,20,26,.8)),url(source/header.jpg) center/cover}
 .dots{display:flex;gap:7px}.dots i,.d{width:12px;height:12px;border-radius:50%;display:block}
 .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
 .hero .dots{position:absolute;top:14px;left:16px}
@@ -73,42 +73,62 @@ button{background:none;border:0;cursor:pointer}
 #dock a:hover,#dock button:hover{transform:translateY(-6px) scale(1.12)}
 #dock svg{width:24px;height:24px;fill:#fff}
 /* windows */
-.win{position:fixed;z-index:20;display:flex;flex-direction:column;border-radius:16px;background:rgba(26,26,30,.9);backdrop-filter:blur(30px);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.5);overflow:hidden;animation:pop .28s cubic-bezier(.2,.9,.3,1)}
+.win{position:fixed;z-index:20;display:flex;flex-direction:column;border-radius:38px;background:#1c1c20;border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.5);overflow:hidden;animation:pop .28s cubic-bezier(.2,.9,.3,1)}
 .win.out{animation:out .16s ease-in forwards}
 @keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
 @keyframes out{to{opacity:0;transform:scale(.4)}}
-.tb{height:38px;flex:none;display:flex;align-items:center;gap:7px;padding:0 14px;cursor:grab;user-select:none;touch-action:none}
+.tb{height:46px;flex:none;display:flex;align-items:center;gap:8px;padding:0 26px;cursor:grab;user-select:none;touch-action:none}
 .tb b{position:absolute;left:0;right:0;text-align:center;font-size:12px;font-weight:600;pointer-events:none}
 .tb .d{cursor:pointer;position:relative;z-index:1}
 .wb{flex:1;min-height:0;overflow:auto}
-.lib{display:grid;grid-template-columns:190px 1fr;height:100%}
-.sb{padding:6px 12px 14px;border-right:1px solid var(--line);overflow:auto;font-size:11.5px}
-.sb h6{font:600 9.5px var(--sans);color:var(--mu);margin:14px 4px 6px}
-.sb button{display:flex;width:100%;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;text-align:left;color:#d6d4d0}
+.wb.lw{overflow:hidden;position:relative}
+.lib{position:absolute;inset:0;display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.sb{padding:4px 14px 18px;border-right:1px solid var(--line);overflow:auto;font-size:12.5px}
+.sb h6{font:600 10px var(--sans);color:var(--mu);margin:16px 4px 6px}
+.sb button{display:flex;width:100%;gap:8px;align-items:center;padding:7px 9px;border-radius:10px;text-align:left;color:#d6d4d0}
 .sb button.on{background:rgba(255,255,255,.12);color:#fff;font-weight:700}.sb button span{margin-left:auto;color:var(--mu)}
-.sb .ch{display:inline-block;width:auto;padding:3px 9px;margin:0 3px 5px 0;border:1px solid var(--line);border-radius:12px;font-size:10px}
-.nt{margin:18px 4px 0;color:var(--mu);font-size:10.5px}.nt b{color:var(--ac);font-weight:600}
-.mn{display:flex;flex-direction:column;min-width:0;height:100%;padding:0 20px}
-.mn>input{align-self:center;width:min(480px,100%);height:32px;margin:2px 0 14px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.sb .ch{display:inline-block;width:auto;padding:3px 10px;margin:0 3px 5px 0;border:1px solid var(--line);border-radius:12px;font-size:10.5px}
+.nt{margin:18px 4px 0;color:var(--mu);font-size:11px}.nt b{color:var(--ac);font-weight:600}
+.mn{overflow:auto;min-width:0;padding:0 26px 30px;scroll-behavior:smooth}
+.mh{position:sticky;top:0;z-index:6;margin:0 -26px;padding:4px 26px 10px;background:rgba(28,28,32,.6);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid transparent;transition:background .3s,box-shadow .3s,border-color .3s;animation:drop .45s .12s cubic-bezier(.2,.9,.3,1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+.mh>input{display:block;margin:2px auto 14px;width:min(480px,100%);height:34px;padding:0 16px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid var(--line);transition:margin .3s,height .3s}
+.mh.sc{background:rgba(28,28,32,.78);border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.mh.sc>input{margin-bottom:8px;height:30px}.mh.sc .hh h2{font-size:15px}.mh.sc .lt{margin-top:2px}
 .hh{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.hh h2{font:700 18px var(--sans)}
-.lt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 11px;margin:6px 0 10px;font-size:11.5px;font-weight:600}
-.lt button{color:#ddd;padding:1px 2px}.lt button[disabled]{opacity:.28;cursor:default}
+.hh h2{font:700 22px var(--sans);transition:font-size .3s}
+.lt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:8px 0 2px;font-size:12.5px;font-weight:700;transition:margin .3s}
+.lt button{color:#ddd;padding:1px 2px;transition:transform .15s,color .15s}.lt button:hover:not([disabled]){transform:translateY(-2px) scale(1.2);color:var(--ac)}.lt button[disabled]{opacity:.25;cursor:default}
 .pill{padding:4px 11px;border:1px solid var(--line);border-radius:12px;font-size:10px;color:#ddd}
-.res{flex:1;overflow:auto;padding-bottom:20px;scroll-behavior:smooth}
-.lh{font:700 15px var(--serif);color:var(--ac);margin:10px 0 6px}
-.show{display:grid;grid-template-columns:62px 1fr;gap:12px;margin-bottom:12px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.cv{width:62px;height:62px;border-radius:5px;object-fit:cover;cursor:zoom-in;background:#fff3;display:grid;place-items:center;font:700 10px var(--sans);text-align:center}
-.show>div>header{display:flex;justify-content:space-between;align-items:flex-start}
-.show h3{font:700 19px var(--serif)}.show .sub{color:var(--gr);font-size:10.5px;margin-bottom:6px}
-.tg{width:24px;height:24px;border:1px solid var(--line);border-radius:50%;transition:transform .2s}
-.show.c .tg{transform:rotate(180deg)}.show.c .ens{display:none}
-.en{padding:9px 12px;margin-top:7px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:10.5px}
-.en .top{display:flex;justify-content:space-between;gap:8px}.en h4{font-size:12px}.en .v{color:var(--mu);font-size:10.5px}
-.ch2{display:inline-block;padding:1px 7px;margin:5px 4px 0 0;border:1px solid var(--line);border-radius:9px;font-size:8.5px;font-weight:700;color:#ddd;text-decoration:none}
-.ch2.n{color:var(--rd);border-color:var(--rd)}.ch2 u{text-decoration:none;color:var(--mu);margin-right:3px}
-.en p{margin-top:5px;color:#cfcdc8}.en p b{color:var(--ac);margin-right:4px}
-.sm{border:1px solid var(--line);border-radius:9px;padding:1px 8px;font-size:9.5px;color:#ddd}.sm.a{color:var(--gr);border-color:var(--gr)}
+.lh{display:flex;align-items:center;gap:16px;margin:26px 0 14px;font:italic 700 40px/1 var(--serif);color:var(--ac);scroll-margin-top:var(--hh,150px)}
+.lh:after{content:"";flex:1;height:1px;background:var(--line)}
+.show{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);margin-bottom:18px;border-radius:32px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.show:before,.show:after{content:"";position:absolute;left:150px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#1c1c20;border:1px solid var(--line);z-index:1}
+.show:before{top:-13px}.show:after{bottom:-13px}
+.cvw{border-right:2px dashed rgba(255,255,255,.18);padding:24px 0 24px 22px}
+.cvi{position:sticky;top:calc(var(--hh,150px) + 14px);width:106px}
+.cv{display:block;width:106px;aspect-ratio:2/3;object-fit:cover;border-radius:12px;border:3px solid #f6f0e2;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:zoom-in;background:#2a2a2e}
+div.cv{display:grid;place-items:center;font:700 22px var(--serif);color:#aaa;text-align:center}
+.sc2{padding:26px 26px 14px 28px;min-width:0}
+.show header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.show h3{font:700 clamp(24px,3.2vw,34px)/1.1 var(--serif)}.sub{color:#aaa396;font-size:14px;margin-top:6px}
+.tg{width:34px;height:34px;border:1px solid rgba(255,255,255,.3);border-radius:50%;display:grid;place-items:center;flex:none;color:#ddd;transition:transform .3s,background .2s}.tg:hover{background:rgba(255,255,255,.1)}
+.show.c .tg{transform:rotate(180deg)}.show.c .ens{display:none}.show.c .sc2{padding-bottom:26px}
+.ens{margin-top:20px}
+.en{position:relative;padding:0 0 22px 28px;font-size:14px}
+.en:before{content:"";position:absolute;left:0;top:6px;width:12px;height:12px;border-radius:50%;background:#a5b85a}
+.en:after{content:"";position:absolute;left:5px;top:24px;bottom:2px;width:2px;background:rgba(255,255,255,.2)}
+.en:last-child:after{bottom:14px}
+.en .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.en h4{font:700 19px var(--sans)}.en .v{color:#aaa396;font-size:16px;margin-top:3px}
+.acts{display:flex;gap:8px;align-items:center;flex:none}
+.ib{width:32px;height:32px;border:1px solid rgba(255,255,255,.3);border-radius:50%;display:grid;place-items:center;color:#ddd}.ib:hover{background:rgba(255,255,255,.1)}
+.rqb{padding:6px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:600;color:#ddd}.rqb.a{background:#8fa14a;border-color:#8fa14a;color:#171c06}
+.ch2{display:inline-block;padding:5px 12px;margin:9px 8px 0 0;border-radius:16px;background:rgba(255,255,255,.1);font-size:12.5px;font-weight:700;color:#e6e2da;text-decoration:none}
+a.ch2:hover{background:rgba(255,255,255,.18)}
+.ch2.n{background:rgba(232,102,79,.16);color:#ef7a64}.ch2.u{background:rgba(124,193,90,.16);color:#8fd06c}
+.ch2.m{background:none;border:1px solid rgba(255,255,255,.3);font-size:14px}.ch2 u{text-decoration:none;font-size:10px;letter-spacing:.08em;color:#aaa396;margin-right:6px}
+.en p{margin-top:10px;font-size:15px;line-height:1.55;color:#e2ded5}.en p b{color:#a5b85a;font-weight:600;margin-right:8px}
 .pad{padding:8px 24px 24px}
 .pad h1{font:700 26px var(--serif);margin:14px 0}.pad h1 i{color:var(--ac);font-style:normal}
 .pad li{margin:4px 0 4px 16px}.pad p{margin:6px 0;color:#d6d4d0}.dt{text-align:center;color:var(--mu);font-size:10px}
@@ -130,7 +150,7 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:600}
  #mus,.hd{position:static;margin:0 auto 14px;width:min(300px,100%)}.hd{width:auto;text-align:center}
  .row{grid-template-columns:1fr}#bar span.hide,#bar button.hide{display:none}
  .win{inset:30px 0 74px 0!important;width:auto!important;height:auto!important;border-radius:0}
- .lib{grid-template-columns:1fr;grid-template-rows:auto 1fr}.sb{border:0;max-height:130px;border-bottom:1px solid var(--line)}
+ .lib{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.sb{border:0;max-height:130px;border-bottom:1px solid var(--line)}.mn{padding:0 14px 20px}.mh{margin:0 -14px;padding:4px 14px 8px}.show{grid-template-columns:96px minmax(0,1fr);border-radius:24px}.show:before,.show:after{left:96px}.cvw{padding:16px 0 16px 12px}.cvi,.cv{width:68px}.sc2{padding:18px 16px 10px}
  .tb{cursor:default}#stage{padding-top:20px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -171,10 +191,24 @@ const ICON_IMG={};        // optional dock/shortcut images, e.g. {collection:'so
 /* ============ HELPERS ============ */
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const GB=s=>{const m=/([\d.]+)\s*(KB|MB|GB|TB)/i.exec(s||'');return m?+m[1]*{KB:1e-6,MB:1e-3,GB:1,TB:1e3}[m[2].toUpperCase()]:0};
+// "2,81GB" -> "2.81GB"; "1,024MB" (exactly 3 digits after the comma) is read as a thousands separator
+const normNum=n=>/,\d{3}$/.test(n)?n.replace(/,/g,''):n.replace(',','.');
+const normSize=s=>{const m=/([\d.,]+)\s*(KB|MB|GB|TB)/i.exec(s||'');return m?normNum(m[1])+m[2].toUpperCase():s};
+const GB=s=>{const m=/([\d.,]+)\s*(KB|MB|GB|TB)/i.exec(s||'');return m?parseFloat(normNum(m[1]))*{KB:1e-6,MB:1e-3,GB:1,TB:1e3}[m[2].toUpperCase()]:0};
 const fmtGB=g=>g>=1000?(g/1e3).toFixed(2)+' TB':(g>=100?Math.round(g):+g.toFixed(2))+' GB';
 const MO=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-const dk=e=>{const d=(e.date||'').toLowerCase(),y=+((d.match(/\d{4}/)||[0])[0]),m=MO.findIndex(x=>d.includes(x));return y*12+Math.max(m,0)};
+const MOF=['January','February','March','April','May','June','July','August','September','October','November','December'];
+// Understands "March 1, 2011", "January 2017", "January, 2017", "1 March 2011", "2017"; anything else is kept as typed.
+function pDate(s){s=(s||'').trim();let m,y=0,mo=0,d=0;
+  const mi=x=>MO.indexOf(x.slice(0,3).toLowerCase())+1;
+  if(m=/^([A-Za-z]{3,9})\.?,?\s*(?:(\d{1,2})(?:st|nd|rd|th)?,?\s*)?(\d{4})$/.exec(s)){mo=mi(m[1]);d=+m[2]||0;y=+m[3]}
+  else if(m=/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?,?\s*(\d{4})$/.exec(s)){mo=mi(m[2]);d=+m[1];y=+m[3]}
+  else if(m=/^(\d{4})$/.exec(s))y=+m[1];
+  if(y&&(mo||!/[A-Za-z]/.test(s)))return{k:y*1e4+mo*100+d,txt:mo?MOF[mo-1]+(d?' '+d+',':'')+' '+y:''+y};
+  const yy=/\b(1[89]\d\d|20\d\d)\b/.exec(s);if(!yy)return null;
+  const mm=MO.findIndex(x=>s.toLowerCase().includes(x))+1,dd=/\b(\d{1,2})\b/.exec(s.replace(yy[0],''));
+  return{k:+yy[1]*1e4+mm*100+(dd?+dd[1]:0),txt:s}}
+const cmp=(f,dir)=>(a,b)=>{const x=f(a),y=f(b);if(x==null)return y==null?0:1;if(y==null)return -1;return dir*(x-y)}; // undated always last
 const sortKey=t=>t.replace(/^(the|a|an)\s+/i,'').toLowerCase();
 const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}};
 async function load(k){
@@ -200,15 +234,15 @@ function parseShows(t,kind){const shows=[];let i=0;
       if(m=/^(cast|notes|more details|added):\s*(.*)$/i.exec(l)){last=m[1].toLowerCase().replace('more details','details');e[last]=m[2]}
       else if(/^https?:\/\//i.test(l))e.encora=l;
       else if(!info&&l.includes('|')){info=true;last=null;const p=l.split('|').map(x=>x.trim());
-        e.venue=p[0]||'';e.date=(p[1]||'').replace(/^([A-Za-z]+),\s*(\d{4})$/,'$1 $2');e.master=p[2]||'';
-        const f=p[3]||'',c=f.lastIndexOf(',');if(c>0){e.format=f.slice(0,c).trim();e.size=f.slice(c+1).trim()}else if(GB(f))e.size=f;else e.format=f}
+        e.venue=p[0]||'';const pd=pDate(p[1]);e.date=pd?pd.txt:(p[1]||'');e.dk=pd?pd.k:null;e.master=p[2]||'';
+        const f=p[3]||'',z=/(?:,\s*|^|\s)([\d.,]+\s*(?:KB|MB|GB|TB))\s*$/i.exec(f);if(z){e.size=normSize(z[1]);e.format=f.slice(0,z.index).replace(/[,\s]+$/,'')}else e.format=f}
       else if(!info){for(const x of l.split(/,(?!\s*\d{4})/).map(y=>y.trim())){
         if(m=/^subtitles?\s*\(([^)]+)\)/i.exec(x))e.subs=m[1].toUpperCase();
         else if(/^never gift/i.test(x))never=1;
         else if(m=/^nft\s+until\s+(.+)$/i.exec(x))until=m[1]}}
       else if(last)e[last]+=' '+l}
     // "NFT until <date>" stops counting once that date has passed
-    if(until){const d=Date.parse(until);if(!d||d>Date.now())e.nft='Never gift until '+until}else if(never)e.nft='Never gift';
+    if(until){const d=Date.parse(until);if(!d||d+864e5>Date.now()){e.nft=1;e.nftUntil=until}}else if(never)e.nft=1;
     shows.push(sh)}
   return shows}
 function merge(...lists){const m=new Map();
@@ -276,10 +310,10 @@ function openWin(id,ev){
 }
 function closeWin(id){const el=W[id];if(!el)return;el.classList.add('out');setTimeout(()=>el.remove(),160);delete W[id]}
 function paintWin(id,first){const el=W[id];if(!el)return;const b=el.querySelector('.wb');
-  if(id==='collection'||id==='wishlist'){if(first)b.innerHTML=libShell(id);paintLib(id);return}
+  if(id==='collection'||id==='wishlist'){if(first){b.classList.add('lw');b.innerHTML=libShell(id);const mn=b.querySelector('.mn');mn.addEventListener('scroll',()=>$('#mh-'+id).classList.toggle('sc',mn.scrollTop>10),{passive:true})}paintLib(id);return}
   b.innerHTML=({contact:vContact,rules:vRules,request:vRequest,drive:vDrive})[id]()}
 /* ============ LIBRARY (Collection + Wishlist) ============ */
-function libShell(k){return`<div class="lib"><div class="sb" id="sb-${k}"></div><div class="mn"><input id="q-${k}" data-k="${k}" placeholder="Search for shows, actors, masters…" aria-label="Search"><div class="hh"><h2 id="hd-${k}"></h2><button class="pill" data-act="coll:${k}">Collapse all</button></div><div class="lt" id="lt-${k}"></div><div class="res" id="rs-${k}"></div></div></div>`}
+function libShell(k){return`<div class="lib"><div class="sb" id="sb-${k}"></div><div class="mn" id="mn-${k}"><div class="mh" id="mh-${k}"><input id="q-${k}" data-k="${k}" placeholder="Search for shows, actors, masters…" aria-label="Search"><div class="hh"><h2 id="hd-${k}"></h2><button class="pill" data-act="coll:${k}">Collapse all</button></div><div class="lt" id="lt-${k}"></div></div><div class="res" id="rs-${k}"></div></div></div>`}
 function matches(k,e,sh){const s=LS[k];
   if(s.flt!=='all'&&(e.kind||'video')!==s.flt)return false;
   if(s.subs&&!e.subs)return false;
@@ -287,23 +321,24 @@ function matches(k,e,sh){const s=LS[k];
   if(s.ft.size){const f=(e.format||'').toUpperCase();if(![...s.ft].some(x=>new RegExp('\\b'+x+'\\b').test(f)))return false}
   if(s.q){const h=(sh.title+' '+Object.values(e).join(' ')).toLowerCase();if(!s.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true}
-function chips(e){const out=[];
-  if(e.subs)out.push(`<span class="ch2">SUBTITLES (${esc(e.subs)})</span>`);
-  if(e.encora){const m=/recordings\/(\d+)/.exec(e.encora);out.push(`<a class="ch2" target="_blank" rel="noopener" href="${esc(e.encora)}">ENCORA${m?' #'+m[1]:''}</a>`)}
-  if(e.nft)out.push(`<span class="ch2 n">${esc(e.nft.toUpperCase())}</span>`);
-  if(e.master)out.push(`<span class="ch2"><u>MASTER</u>${esc(e.master)}</span>`);
-  if(e.format||e.size)out.push(`<span class="ch2">${esc([e.format,e.size].filter(Boolean).join(' · '))}</span>`);
-  return out.join('')}
+function chips(e){const a=[],b=[];
+  if(e.nft)a.push('<span class="ch2 n">NEVER GIFT</span>');
+  if(e.nftUntil)a.push(`<span class="ch2 u">NFT UNTIL ${esc(e.nftUntil.toUpperCase())}</span>`);
+  if(e.subs)a.push(`<span class="ch2">SUBTITLES (${esc(e.subs)})</span>`);
+  if(e.encora){const m=/recordings\/(\d+)/.exec(e.encora);a.push(`<a class="ch2" target="_blank" rel="noopener" href="${esc(e.encora)}">ENCORA${m?' #'+m[1]:''}</a>`)}
+  if(e.master)b.push(`<span class="ch2 m"><u>MASTER</u>${esc(e.master)}</span>`);
+  if(e.format||e.size)b.push(`<span class="ch2">${esc([e.format,e.size].filter(Boolean).join(' · '))}</span>`);
+  return(a.length?`<div>${a.join('')}</div>`:'')+(b.length?`<div>${b.join('')}</div>`:'')}
 function entryText(sh,e){return`${sh.title} — ${[e.date,e.venue].filter(Boolean).join(', ')} (${[e.format,e.size].filter(Boolean).join(', ')})`}
-function showHTML(k,sh){const s=LS[k],n=sh.entries.length;
-  return`<article class="show${s.c.has(sh.title)?' c':''}" id="s-${slug(sh.title)}">${coverEl(sh)}<div><header><div><h3>${esc(sh.title)}</h3><div class="sub">${esc(sh.type||'')}${sh.type?' · ':''}${n} show${n>1?'s':''}</div></div><button class="tg" data-act="tog:${k}|${esc(sh.title)}" aria-label="Collapse show">⌄</button></header><div class="ens">${sh.entries.map(e=>{const key=ek(sh,e),has=REQ.some(r=>r.key==key);
-   return`<div class="en"><div class="top"><div><h4>${esc(e.date||'')}</h4><div class="v">${esc(e.venue||'')}</div></div><div><button class="sm" data-act="cp:${k}|${esc(sh.title)}|${e.kind}${e.i}" aria-label="Copy details">Copy</button> ${k==='collection'?`<button class="sm ${has?'a':''}" data-act="rq:${k}|${esc(sh.title)}|${e.kind}${e.i}">${has?'✓ Added':'+ Request'}</button>`:''}</div></div>${chips(e)}${e.cast?`<p><b>Cast</b>${esc(e.cast)}</p>`:''}${e.notes?`<p><b>Notes</b>${esc(e.notes)}</p>`:''}${e.details?`<p><b>More details</b>${esc(e.details)}</p>`:''}</div>`}).join('')}</div></div></article>`}
+function showHTML(k,sh){const s=LS[k],n=sh.entries.length,kd=[...new Set(sh.entries.map(e=>e.kind==='audio'?'Audio':'Video'))].join(' & ');
+  return`<article class="show${s.c.has(sh.title)?' c':''}" id="s-${slug(sh.title)}"><div class="cvw"><div class="cvi">${coverEl(sh)}</div></div><div class="sc2"><header><div><h3>${esc(sh.title)}</h3><div class="sub">${kd} · ${n} show${n>1?'s':''}</div></div><button class="tg" data-act="tog:${k}|${esc(sh.title)}" aria-label="Collapse show"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><div class="ens">${sh.entries.map(e=>{const key=ek(sh,e),has=REQ.some(r=>r.key==key),id=`${k}|${esc(sh.title)}|${e.kind}${e.i}`;
+   return`<div class="en"><div class="top"><div><h4>${esc(e.date||'Date unknown')}</h4><div class="v">${esc(e.venue||'')}</div></div><div class="acts"><button class="ib" data-act="cp:${id}" aria-label="Copy details" title="Copy details"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5v-.5a1 1 0 00-1-1H3.5a1 1 0 00-1 1v6a1 1 0 001 1H4"/></svg></button>${k==='collection'?`<button class="rqb ${has?'a':''}" data-act="rq:${id}">${has?'✓ Requested':'+ Request'}</button>`:''}</div></div>${chips(e)}${e.cast?`<p><b>Cast</b>${esc(e.cast)}</p>`:''}${e.notes?`<p><b>Notes</b>${esc(e.notes)}</p>`:''}${e.details?`<p><b>More details</b>${esc(e.details)}</p>`:''}</div>`}).join('')}</div></div></article>`}
 function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   let shows=all.map(sh=>({...sh,entries:sh.entries.filter(e=>matches(k,e,sh))})).filter(sh=>sh.entries.length);
-  const by=s.sort;
-  if(by==='new'||by==='old'||by==='recent'){const f=by==='recent'?e=>(Date.parse(e.added)||0)/864e5+e.i/1e4:dk,dir=by==='old'?1:-1;
-    shows.forEach(sh=>sh.entries.sort((a,b)=>dir*(f(a)-f(b))));shows.sort((a,b)=>dir*(f(a.entries[0])-f(b.entries[0])))}
-  else shows.sort((a,b)=>sortKey(a.title).localeCompare(sortKey(b.title)));
+  const by=s.sort,rec=by==='recent',dir=by==='old'?1:rec||by==='new'?-1:1,f=rec?e=>(Date.parse(e.added)||0)/864e5+e.i/1e4:e=>e.dk;
+  shows.forEach(sh=>sh.entries.sort(cmp(f,dir)));   // recordings inside a show are always in date order
+  if(by==='az')shows.sort((a,b)=>sortKey(a.title).localeCompare(sortKey(b.title)));
+  else shows.sort((a,b)=>cmp(f,dir)(a.entries[0],b.entries[0]));
   const L=t=>{const c=sortKey(t)[0].toUpperCase();return/[A-Z]/.test(c)?c:'#'},have=new Set(shows.map(x=>L(x.title)));
   const cnt=f=>flat.filter(f).length,B=(a,l,on,n,ic='')=>`<button class="${on?'on':''}" data-act="${a}">${ic}${l}${n!=null?`<span>${n}</span>`:''}</button>`;
   const so=[['az','A to Z'],['recent','Recently added'],['new','Newest'],['old','Oldest']];
@@ -315,7 +350,7 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   $('#lt-'+k).innerHTML=by==='az'?['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button data-act="jump:${k}|${c}" ${have.has(c)?'':'disabled'}>${c}</button>`).join(''):'';
   let h='',last='';
   for(const sh of shows){if(by==='az'&&L(sh.title)!==last){last=L(sh.title);h+=`<div class="lh" id="l-${k}-${last==='#'?'num':last}">${last}</div>`}h+=showHTML(k,sh)}
-  $('#rs-'+k).innerHTML=h||'<p class="dt" style="margin-top:30px">No shows match. Try clearing a filter.</p>'}
+  $('#rs-'+k).innerHTML=h||'<p class="dt" style="margin-top:30px">No shows match. Try clearing a filter.</p>';$('#mn-'+k).style.setProperty('--hh',$('#mh-'+k).offsetHeight+'px')}
 const find=(k,t,id)=>{const sh=D[k].find(x=>x.title===t);return[sh,sh.entries.find(e=>e.kind+e.i===id)]};
 /* ============ SMALL WINDOWS ============ */
 function vContact(){const s=D.site;return`<div class="pad"><div class="who"><img src="source/profile-picture.jpg" alt=""><div><h2>${esc(s.name)}</h2><span class="pill"><i class="dot" style="display:inline-block;width:7px;height:7px;margin-right:6px"></i>Open for trades</span></div></div>
@@ -353,7 +388,7 @@ document.addEventListener('click',ev=>{
    case'tog':{const s=LS[p[0]].c;s.has(p[1])?s.delete(p[1]):s.add(p[1]);a.closest('.show').classList.toggle('c');break}
    case'coll':{const k=arg,s=LS[k].c,all=D[k].every(x=>s.has(x.title));D[k].forEach(x=>all?s.delete(x.title):s.add(x.title));re(k);break}
    case'jump':{const t=$(`#l-${p[0]}-${p[1]==='#'?'num':p[1]}`);t&&t.scrollIntoView({behavior:'smooth',block:'start'});break}
-   case'cp':{const[sh,e]=find(p[0],p[1],p[2]);copy(entryText(sh,e));a.textContent='Copied';setTimeout(()=>a.textContent='Copy',1200);break}
+   case'cp':{const[sh,e]=find(p[0],p[1],p[2]);copy(entryText(sh,e));const o=a.innerHTML;a.textContent='✓';setTimeout(()=>a.innerHTML=o,1200);break}
    case'rq':{const[sh,e]=find(p[0],p[1],p[2]),key=ek(sh,e),i=REQ.findIndex(r=>r.key==key);
      i<0?REQ.push({key,title:sh.title,line:entryText(sh,e).split(' — ')[1],cover:coverSrc(sh)}):REQ.splice(i,1);saveReq();re('collection');break}
    case'rm':REQ.splice(+arg,1);saveReq();re('collection');break;
