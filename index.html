@@ -45,7 +45,7 @@ html{color-scheme:dark}
 .row{display:grid;grid-template-columns:repeat(2,312px);gap:20px;justify-content:center}
 .card{padding:26px 26px 22px;min-height:176px}
 .card small{color:#cfcfd8;font-size:11px;display:block;margin-bottom:14px;text-transform:uppercase}
-.card h3{font:600 24px var(--sans);display:flex;align-items:center;gap:12px}
+.card h3{font:800 24px var(--sans);display:flex;align-items:center;gap:12px}
 #sx{font-size:15px;font-weight:600;margin:16px 0 14px}
 #sl{display:flex;justify-content:center;gap:16px}.card a{color:#a9bd5a;font-size:13.5px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .ar{display:flex;align-items:center;justify-content:space-between;padding-right:22px;margin-top:8px}.ar .big{font:700 56px/1 var(--sans)}
@@ -56,7 +56,7 @@ html{color-scheme:dark}
 .dot:after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--gr);animation:ping 1.8s ease-out infinite}
 .dot.off{background:var(--rd)}.dot.off:after{background:var(--rd);animation:none}
 @keyframes ping{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.8);opacity:0}}
-.icons{display:flex;justify-content:center;gap:76px;flex-wrap:wrap;margin-top:4px}.ig{display:flex;gap:34px}
+.icons{display:flex;justify-content:center;gap:76px;flex-wrap:wrap;margin-top:4px;margin-bottom:76px}.ig{display:flex;gap:34px}
 .ic{width:92px;text-align:center;font-size:12.5px;font-weight:600;color:#fff}
 .ic em{display:block;font-style:normal;font-size:9.5px;color:#cfd0da;font-weight:400;margin-top:1px}
 .gw{height:60px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:7px;transition:transform .15s}.ic:hover .gw{transform:translateY(-8px) scale(1.1)}
@@ -244,6 +244,9 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:600}
 .ic,.hd{cursor:pointer;user-select:none;-webkit-user-select:none}.hd img{-webkit-user-drag:none}
 .dragging{z-index:6;cursor:grabbing;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45));transition:none!important}
 .dragging .gw{transform:scale(1.1)}
+/* ---- v7 ---- */
+.dot.lim{background:#f2c230}.dot.lim:after{background:#f2c230}
+#dock>*>img{object-fit:contain}
 </style>
 </head>
 <body>
@@ -276,7 +279,6 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:600}
 const DOCS={site:'',videos:'',audios:'',wishlist:'',rules:''};
 const LOCAL=k=>`data/${k}.txt`;
 const COVERS='covers/';   // cover filename = "cover:" field, or the show title as a slug (e.g. the-book-of-mormon.jpg)
-const ICON_IMG={};        // optional dock/shortcut images, e.g. {collection:'source/dock-collection.png'}
 
 /* ============ HELPERS ============ */
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -376,14 +378,21 @@ const GL={
  collection:'<rect x="10" y="13" width="28" height="19" rx="4" fill="none" stroke="#fff" stroke-width="3"/><path d="M18 38h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M21 18l8 4.5-8 4.5z" fill="#fff"/>',
  wishlist:'<path d="M24 37s-12-7.5-12-16a6.5 6.5 0 0112-3.6A6.5 6.5 0 0136 21c0 8.5-12 16-12 16z" fill="#fff"/>',
  contact:'<rect x="12" y="9" width="24" height="30" rx="4" fill="#fff"/><circle cx="24" cy="21" r="4.5" fill="#b08a55"/><path d="M16 33c1-5.5 15-5.5 16 0z" fill="#b08a55"/>'};
-const tile=(k,bg)=>ICON_IMG[k]?`<img src="${ICON_IMG[k]}" width="50" alt="">`:`<span class="tl" style="background:${bg}"><svg viewBox="0 0 48 48" width="34" height="34">${GL[k]}</svg></span>`;
+// Optional custom dock icons: put source/dock-home.png, dock-collection.png, dock-wishlist.png, dock-contact.png, dock-encora.png (or .webp) in /source
+const dockImg=k=>`<img src="source/dock-${k}.png" alt="" onload="this.previousElementSibling.style.display='none'" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='source/dock-${k}.webp'}else this.remove()">`;
+const tile=(k,bg)=>`<span class="tl" style="background:${bg}"><svg viewBox="0 0 48 48" width="34" height="34">${GL[k]}</svg></span>${dockImg(k)}`;
+// Trading status is always one of three states, chosen by the word in site.txt ("status: open | limited | closed")
+function statusInfo(){const v=(D.site.status||'').toLowerCase();
+  if(/\bclos/.test(v))return{label:'Closed for Trades',cls:'off'};
+  if(/\blimit/.test(v))return{label:'Limited Trades',cls:'lim'};
+  return{label:'Open for Trades',cls:''}}
 function buildDesk(){const s=D.site,c=D.collection.flatMap(x=>x.entries),w=D.wishlist.flatMap(x=>x.entries);
-  const open=(s.status||'open').toLowerCase()==='open';
+  const st=statusInfo();
   document.title=s.title||'Collection';$('#nm').textContent=s.name||'';
   $('#h1').textContent=(s.name||'')+'’s';$('#upd').textContent=s.updated?'UPDATED ON '+s.updated.toUpperCase():'';
   $('#wel').innerHTML=s.welcome?s.welcome.split('||').map(p=>`<p>${esc(p)}</p>`).join(''):'';
-  $('#bst').innerHTML=`<i class="dot${open?'':' off'}" style="display:inline-block;width:8px;height:8px;margin-right:6px"></i>${open?'Open for Trades':'Trades closed'}`;
-  $('#sd').className='dot'+(open?'':' off');$('#st').textContent=open?'Open for Trades':'Trades closed';
+  $('#bst').innerHTML=`<i class="dot ${st.cls}" style="display:inline-block;width:8px;height:8px;margin-right:6px"></i>${st.label}`;
+  $('#sd').className='dot '+st.cls;$('#st').textContent=st.label;
   $('#sx').textContent=s.status_text||'';
   $('#sl').innerHTML=`<a href="#" data-open="wishlist">See my wishlist ↗</a>${s.encora?`<a href="${esc(s.encora)}" target="_blank" rel="noopener">My Encora ↗</a>`:''}`;
   const v=c.filter(e=>e.kind=='video').length,a=c.length-v;
@@ -392,7 +401,7 @@ function buildDesk(){const s=D.site,c=D.collection.flatMap(x=>x.entries),w=D.wis
   const used=c.reduce((n,e)=>n+GB(e.size),0);$('#hdu').textContent=fmtGB(used)+' used';
   const fl=(k,n,sub,bd,col)=>`<button class="ic" data-open="${k}"><div class="gw"><div class="${bd==null?'fold':'file'}">${bd?`<b style="background:${col}">${bd}</b>`:''}</div></div>${n}<em>${esc(sub)}</em></button>`;
   $('#ics').innerHTML=`<div class="ig">${fl('collection','Collection',c.length+' recordings')}${fl('wishlist','Wishlist',w.length+' recordings')}</div><div class="ig">${fl('contact','Contact.vcf','Get in touch!','VCF','#4a8bf5')}${fl('request','Request.xml','Your request list','XML','#f08a3c')}${fl('rules','Rules.txt','Please read first','')}</div>`;
-  $('#dock').innerHTML=`<button data-open="home" aria-label="Home" data-tip="home">${tile('home','linear-gradient(90deg,#86cdff 50%,#4a7df0 50%)')}</button><button data-open="collection" aria-label="Collection" data-tip="collection">${tile('collection','#161616')}</button><button data-open="wishlist" aria-label="Wishlist" data-tip="wishlist">${tile('wishlist','linear-gradient(#ff7b9a,#f2335f)')}</button><button data-open="contact" aria-label="Contact" data-tip="contact">${tile('contact','linear-gradient(#c9a678,#9a7448)')}</button>${s.encora?`<a href="${esc(s.encora)}" target="_blank" rel="noopener" aria-label="Encora" data-tip="encora"><span class="tl" style="background:linear-gradient(#f3ead6,#dccfae);color:#6b5a38;font:800 24px var(--serif)">E</span></a>`:''}`;
+  $('#dock').innerHTML=`<button data-open="home" aria-label="Home" data-tip="home">${tile('home','linear-gradient(90deg,#86cdff 50%,#4a7df0 50%)')}</button><button data-open="collection" aria-label="Collection" data-tip="collection">${tile('collection','#161616')}</button><button data-open="wishlist" aria-label="Wishlist" data-tip="wishlist">${tile('wishlist','linear-gradient(#ff7b9a,#f2335f)')}</button><button data-open="contact" aria-label="Contact" data-tip="contact">${tile('contact','linear-gradient(#c9a678,#9a7448)')}</button>${s.encora?`<a href="${esc(s.encora)}" target="_blank" rel="noopener" aria-label="Encora" data-tip="encora"><span class="tl" style="background:linear-gradient(#f3ead6,#dccfae);color:#6b5a38;font:800 24px var(--serif)">E</span>${dockImg('encora')}</a>`:''}`;
   buildMusic();syncDock();
 }
 /* music widget: plays real audio only when a track has a url */
@@ -519,7 +528,7 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   $('#rs-'+k).innerHTML=h||'<p class="dt" style="margin-top:30px">No shows match. Try clearing a filter.</p>';$('#mn-'+k).style.setProperty('--hh',$('#mh-'+k).offsetHeight+'px')}
 const find=(k,t,id)=>{const sh=D[k].find(x=>x.title===t);return[sh,sh.entries.find(e=>e.kind+e.i===id)]};
 /* ============ SMALL WINDOWS ============ */
-function vContact(){const s=D.site;return`<div class="pad"><div class="who"><img src="source/profile-picture.jpg" alt=""><div><h2>${esc(s.name)}</h2><span class="pill"><i class="dot" style="display:inline-block;width:7px;height:7px;margin-right:6px"></i>Open for trades</span></div></div>
+function vContact(){const s=D.site;return`<div class="pad"><div class="who"><img src="source/profile-picture.jpg" alt=""><div><h2>${esc(s.name)}</h2><span class="pill"><i class="dot ${statusInfo().cls}" style="display:inline-block;width:7px;height:7px;margin-right:6px"></i>${statusInfo().label}</span></div></div>
  <div class="box">${s.email?`<div class="kv"><small>email</small><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></div>`:''}${s.reddit?`<div class="kv"><small>reddit</small><a target="_blank" rel="noopener" href="https://reddit.com/${esc(s.reddit)}">${esc(s.reddit)}</a></div>`:''}${s.encora?`<div class="kv"><small>encora</small><a target="_blank" rel="noopener" href="${esc(s.encora)}">My Encora ↗</a></div>`:''}</div>
  <div class="box"><h3>About Me</h3>${s.about.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`}
 function vRules(){const ls=D.rules.split('\n').map(x=>x.trim()).filter(Boolean),t=ls.shift()||'Rules',li=[],o=[];
@@ -540,7 +549,10 @@ function vDrive(){const c=D.collection.flatMap(x=>x.entries.map(e=>({...e,t:x.ti
   <h6 style="margin:20px 0 6px;color:var(--mu);font-size:10px">LARGEST FILES</h6>${top.map(e=>`<div class="fr" style="background:none;border:0;border-bottom:1px solid var(--line);border-radius:0">${esc(e.t)}<span>${fmtGB(GB(e.size))}</span></div>`).join('')}</div>`}
 /* ============ EVENTS ============ */
 document.addEventListener('click',ev=>{
-  const o=ev.target.closest('[data-open]');if(o){ev.preventDefault();if(o.closest('#dock,#bar')&&W[o.dataset.open]){if(W[o.dataset.open].dataset.min)restoreWin(o.dataset.open);else closeWin(o.dataset.open);return}const dt=o.closest('#dock')&&o.querySelector('.tl,img');if(dt){dt.classList.remove('bn');void dt.offsetWidth;dt.classList.add('bn')}openWin(o.dataset.open,{currentTarget:o});return}
+  const o=ev.target.closest('[data-open]');if(o){ev.preventDefault();if(o.closest('#dock,#bar')&&W[o.dataset.open]){const id=o.dataset.open,w=W[id],top=Math.max(...Object.values(W).filter(x=>!x.dataset.min).map(x=>+x.style.zIndex));
+    if(w.dataset.min)restoreWin(id);else if(+w.style.zIndex>=top)minWin(id);else w.style.zIndex=++Z;return}
+    // (hidden -> show · in front -> minimize · behind others -> bring to front)
+   const dt=o.closest('#dock')&&(o.querySelector('img')||o.querySelector('.tl'));if(dt){dt.classList.remove('bn');void dt.offsetWidth;dt.classList.add('bn')}openWin(o.dataset.open,{currentTarget:o});return}
   const a=ev.target.closest('[data-act]');if(!a)return;const[act,arg=''] = [a.dataset.act.split(':')[0],a.dataset.act.slice(a.dataset.act.indexOf(':')+1)],p=arg.split('|');
   const re=k=>paintLib(k);
   switch(act){
@@ -573,17 +585,19 @@ $('#lb').onclick=()=>$('#lb').classList.remove('on');
 addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#lb').classList.contains('on'))$('#lb').classList.remove('on');else{const top=Object.keys(W).filter(k=>!W[k].dataset.min).sort((a,b)=>W[b].style.zIndex-W[a].style.zIndex)[0];top&&closeWin(top)}}});
 const tick=()=>{$('#clk').textContent=new Date().toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})};tick();setInterval(tick,3e4);
 /* ============ DRAGGABLE DESKTOP ICONS (positions are remembered in the browser) ============ */
-let IPOS={};try{IPOS=JSON.parse(localStorage.getItem('icons')||'{}')}catch{}
-const applyIcons=()=>document.querySelectorAll('#ics .ic,.hd').forEach(el=>{const p=IPOS[el.dataset.open];if(p)el.style.translate=`${p[0]}px ${p[1]}px`});
+const DEF={wishlist:[-26,65],contact:[33,30],request:[-18,80],rules:[-71,10]};   // starting spots, relative to the tidy row
+let IPOS={};try{IPOS=JSON.parse(localStorage.getItem('icons2')||'{}')}catch{}
+const applyIcons=()=>document.querySelectorAll('#ics .ic,.hd').forEach(el=>{const p=IPOS[el.dataset.open]||DEF[el.dataset.open];el.style.translate=p&&innerWidth>760?`${p[0]}px ${p[1]}px`:''});
+addEventListener('resize',applyIcons);
 document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('#ics .ic,.hd');if(!el||innerWidth<=760||e.button)return;
-  const id=el.dataset.open,p0=IPOS[id]||[0,0],r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moved=false;
+  const id=el.dataset.open,p0=IPOS[id]||DEF[id]||[0,0],r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moved=false;
   const mv=m=>{let dx=m.clientX-sx,dy=m.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
     if(!moved){moved=true;el.classList.add('dragging')}
     dx=Math.max(-r.left,Math.min(innerWidth-r.right,dx));dy=Math.max(34-r.top,Math.min(innerHeight-90-r.bottom,dy));
     IPOS[id]=[p0[0]+dx,p0[1]+dy];el.style.translate=`${IPOS[id][0]}px ${IPOS[id][1]}px`},
   up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
-    if(moved){el.classList.remove('dragging');try{localStorage.setItem('icons',JSON.stringify(IPOS))}catch{}
+    if(moved){el.classList.remove('dragging');try{localStorage.setItem('icons2',JSON.stringify(IPOS))}catch{}
       const h=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',h,true);setTimeout(()=>removeEventListener('click',h,true),60)}};   // a drag must not "click" the icon
   addEventListener('pointermove',mv);addEventListener('pointerup',up)});
 /* ============ BOOT ============ */
