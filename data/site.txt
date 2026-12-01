@@ -11,6 +11,7 @@ drive_total: 500GB
 drive_note: Just keeping track :)
 notes_collection: I try my best to keep my list up-to-date, but some things might slip through. Please contact me if there are any errors in the file's info!
 notes_wishlist: Shows I'm still looking for. If you have one of them, I'd love to hear from you!
+notes-wishlist: (Also looking for anything regarding Andrew Rannells and Christian Borle that I don't already have, as well as: THE BOOK OF MORMON (ANY CAST), WICKED W/ IDINA MENZEL OR STEPHANIE J. BLOCK, HEDWIG W/ JCM OR LENA HALL, WAITRESS W/ BETSY WOLFE, and HEDWIG ANDREW RANNELLS AUDIOS (!!!))
 about: I'm really interested in collecting The Book of Mormon, Hedwig and the Angry Inch, and Falsettos!!
 about: While I do wish to have a collection with hundreds of shows, unfortunately I have limited storage at the moment, so all the files I’m gathering are things I am really excited about watching and having.
 about: So, I might not have exactly what you’re looking for, but take a look around! Maybe you’ll find something to enjoy, I really hope you do!
