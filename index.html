@@ -247,6 +247,10 @@ label{display:block;margin:12px 0 5px;font-size:11px;font-weight:600}
 /* ---- v7 ---- */
 .dot.lim{background:#f2c230}.dot.lim:after{background:#f2c230}
 #dock>*>img{object-fit:contain}
+/* ---- v8 ---- */
+.col,#mus,.hd{zoom:var(--z,1)}
+button.ch2{cursor:pointer}
+@media(hover:hover){button.ch2:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}}
 </style>
 </head>
 <body>
@@ -366,7 +370,7 @@ function merge(...lists){const m=new Map();
 /* ============ STATE ============ */
 const D={site:{about:[],track:[]},collection:[],wishlist:[],rules:''};
 const LS={collection:{},wishlist:{}};
-for(const k in LS)LS[k]={sort:'az',flt:'all',ft:new Set,subs:0,nft:0,q:'',c:new Set};
+for(const k in LS)LS[k]={sort:'az',flt:'all',ft:new Set,subs:0,nft:0,q:'',c:new Set,master:''};
 let REQ=[];try{REQ=JSON.parse(localStorage.getItem('req')||'[]')}catch{}
 const ek=(sh,e)=>[sh.title,e.date,e.format].join('|');
 const saveReq=()=>{try{localStorage.setItem('req',JSON.stringify(REQ))}catch{};$('#rqb').textContent=`Request List (${REQ.length})`;paintWin('request')};
@@ -437,7 +441,7 @@ function syncDock(){const d=$('#dock');if(!d||!d.children.length)return;
 const TITLE={collection:'Collection',wishlist:'Wishlist',contact:'Contact.vcf',rules:'Rules.txt',request:'Request.xml',drive:'Hard Drive'};
 const SIZE={collection:[980,640],wishlist:[980,640],contact:[440,560],rules:[440,420],request:[440,600],drive:[400,580]};
 function openWin(id,ev){
-  if(id==='home'){$('#stage').scrollTo({top:0,behavior:'smooth'});return}
+  if(id==='home'){Object.keys(W).forEach(k=>{if(!W[k].dataset.min)minWin(k)});return}   // 'show desktop'
   if(W[id]){if(W[id].dataset.min)restoreWin(id);else W[id].style.zIndex=++Z;return}
   const[w,h]=SIZE[id],el=document.createElement('div');el.className='win';el.id='w-'+id;
   const vw=innerWidth,vh=innerHeight,big=id==='collection'||id==='wishlist',o=big?((W.collection||W.wishlist)?30:0):(N++%5)*26;
@@ -486,18 +490,19 @@ function paintWin(id,first){const el=W[id];if(!el)return;const b=el.querySelecto
     if(first){const rs=b.querySelector('.res');rs.classList.add('in');rs.querySelectorAll('.show').forEach((x,i)=>x.style.animationDelay=(.25+Math.min(i,7)*.07)+'s');setTimeout(()=>rs.classList.remove('in'),1600)}return}
   b.innerHTML=({contact:vContact,rules:vRules,request:vRequest,drive:vDrive})[id]();if(!first)fit(id)}
 /* ============ LIBRARY (Collection + Wishlist) ============ */
-function libShell(k){return`<div class="lib"><div class="sb" id="sb-${k}"></div><div class="mn" id="mn-${k}"><div class="mh" id="mh-${k}"><input id="q-${k}" data-k="${k}" placeholder="Search for shows, actors, masters…" aria-label="Search"><div class="hh"><h2 id="hd-${k}"></h2><button class="pill" data-act="coll:${k}">Collapse all</button></div><div class="lt" id="lt-${k}"></div></div><div class="res" id="rs-${k}"></div></div></div>`}
+function libShell(k){return`<div class="lib"><div class="sb" id="sb-${k}"></div><div class="mn" id="mn-${k}"><div class="mh" id="mh-${k}"><input id="q-${k}" data-k="${k}" placeholder="Search for shows, actors, masters…" aria-label="Search"><div class="hh"><h2 id="hd-${k}"></h2><div><button class="pill" id="cm-${k}" data-act="nomaster:${k}" hidden>✕ Clear master</button> <button class="pill" data-act="coll:${k}">Collapse all</button></div></div><div class="lt" id="lt-${k}"></div></div><div class="res" id="rs-${k}"></div></div></div>`}
 function matches(k,e,sh){const s=LS[k];
   if(s.flt!=='all'&&(e.kind||'video')!==s.flt)return false;
   if(s.subs&&!e.subs)return false;
+  if(s.master&&(e.master||'').trim().toLowerCase()!==s.master.toLowerCase())return false;
   if(s.nft&&e.nft)return false;
   if(s.ft.size){const t=fmtTokens(e.format);if(![...s.ft].some(x=>t.includes(x)))return false}
   if(s.q){const h=(sh.title+' '+Object.values(e).join(' ')+' '+(e.tags||[]).map(t=>t.t).join(' ')).toLowerCase();if(!s.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true}
-function chips(e){
+function chips(e,k){
   const a=(e.tags||[]).map(t=>`<span class="ch2 ${t.tone==='red'?'n':t.tone==='green'?'u':''}">${esc(t.t.toUpperCase())}</span>`),b=[];
   if(e.encora){const m=/recordings\/(\d+)/.exec(e.encora);a.push(`<a class="ch2" target="_blank" rel="noopener" href="${esc(e.encora)}">ENCORA${m?' #'+m[1]:''}</a>`)}
-  if(e.master)b.push(`<span class="ch2 m"><u>MASTER</u>${esc(e.master)}</span>`);
+  if(e.master)b.push(/^(unknown|\?+|n\/a|-)$/i.test(e.master.trim())?`<span class="ch2 m"><u>MASTER</u>${esc(e.master)}</span>`:`<button class="ch2 m" data-act="master:${k}|${esc(e.master)}" title="Show every recording from ${esc(e.master)}"><u>MASTER</u>${esc(e.master)}</button>`);
   if(e.format||e.size)b.push(`<span class="ch2">${esc([e.format,e.size].filter(Boolean).join(' · '))}</span>`);
   return(a.length?`<div>${a.join('')}</div>`:'')+(b.length?`<div>${b.join('')}</div>`:'')}
 const entryLine=e=>[e.date,e.venue,[e.format,e.size].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
@@ -505,7 +510,7 @@ const entryLine=e=>[e.date,e.venue,[e.format,e.size].filter(Boolean).join(', ')]
 function entryText(sh,e){return[sh.title,e.venue,e.date,e.master,[e.format,e.size].filter(Boolean).join(', '),e.encora].filter(Boolean).join(' | ')}
 function showHTML(k,sh){const s=LS[k],n=sh.entries.length,kd=[...new Set(sh.entries.map(e=>e.kind==='audio'?'Audio':'Video'))].join(' & ');
   return`<article class="show${s.c.has(sh.title)?' c':''}" id="s-${slug(sh.title)}"><div class="cvw"><div class="cvi">${coverEl(sh)}</div></div><div class="sc2"><header><div><h3>${esc(sh.title)}</h3><div class="sub">${kd} · ${n} show${n>1?'s':''}</div></div><button class="tg" data-act="tog:${k}|${esc(sh.title)}" aria-label="Collapse show"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><div class="ens">${sh.entries.map(e=>{const key=ek(sh,e),has=REQ.some(r=>r.key==key),id=`${k}|${esc(sh.title)}|${e.kind}${e.i}`;
-   return`<div class="en"><div class="top"><div><h4>${esc(e.date||'Date unknown')}</h4><div class="v">${esc(e.venue||'')}</div></div><div class="acts">${e.nft?'':`<button class="ib" data-act="cp:${id}" aria-label="Copy details" title="Copy details"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5v-.5a1 1 0 00-1-1H3.5a1 1 0 00-1 1v6a1 1 0 001 1H4"/></svg></button>${k==='collection'?`<button class="rqb ${has?'a':''}" data-act="rq:${id}">${has?'✓ Requested':'+ Request'}</button>`:''}`}</div></div>${chips(e)}${e.cast?`<p><b>Cast</b>${esc(e.cast)}</p>`:''}${e.notes?`<p><b>Notes</b>${esc(e.notes)}</p>`:''}${e.details?`<p><b>More details</b>${esc(e.details)}</p>`:''}</div>`}).join('')}</div></div></article>`}
+   return`<div class="en"><div class="top"><div><h4>${esc(e.date||'Date unknown')}</h4><div class="v">${esc(e.venue||'')}</div></div><div class="acts">${e.nft?'':`<button class="ib" data-act="cp:${id}" aria-label="Copy details" title="Copy details"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5.5" y="5.5" width="8.5" height="8.5" rx="2"/><path d="M10.5 3.5v-.5a1 1 0 00-1-1H3.5a1 1 0 00-1 1v6a1 1 0 001 1H4"/></svg></button>${k==='collection'?`<button class="rqb ${has?'a':''}" data-act="rq:${id}">${has?'✓ Requested':'+ Request'}</button>`:''}`}</div></div>${chips(e,k)}${e.cast?`<p><b>Cast</b>${esc(e.cast)}</p>`:''}${e.notes?`<p><b>Notes</b>${esc(e.notes)}</p>`:''}${e.details?`<p><b>More details</b>${esc(e.details)}</p>`:''}</div>`}).join('')}</div></div></article>`}
 function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   let shows=all.map(sh=>({...sh,entries:sh.entries.filter(e=>matches(k,e,sh))})).filter(sh=>sh.entries.length);
   const by=s.sort,rec=by==='recent',dir=by==='old'?1:rec||by==='new'?-1:1,f=rec?e=>(Date.parse(e.added)||0)/864e5+e.i/1e4:e=>e.dk;
@@ -521,7 +526,8 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
    ${fts.length?`<h6>FILETYPES</h6><div>${fts.map(x=>`<button class="ch ${s.ft.has(x)?'on':''}" data-act="ft:${k}|${x}">${x}<span>${fc[x]}</span></button>`).join('')}</div>`:''}
    <h6>FILTER</h6>${B(`flt:${k}|all`,'All Shows',s.flt==='all',flat.length)}${B(`flt:${k}|video`,'Videos',s.flt==='video',cnt(e=>e.kind!=='audio'))}${B(`flt:${k}|audio`,'Audios',s.flt==='audio',cnt(e=>e.kind==='audio'))}
    <div class="nt">${D.site['notes_'+k]?`<b>My Notes</b> ${esc(D.site['notes_'+k])}`:''}</div>`;
-  $('#hd-'+k).textContent=({all:'All Shows',video:'Videos',audio:'Audios'})[s.flt];
+  const nrec=shows.reduce((a,x)=>a+x.entries.length,0);
+  $('#hd-'+k).textContent=s.master?`Master: ${s.master} · ${nrec} recording${nrec==1?'':'s'}`:({all:'All Shows',video:'Videos',audio:'Audios'})[s.flt];$('#cm-'+k).hidden=!s.master;
   $('#lt-'+k).innerHTML=by==='az'?['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button data-act="jump:${k}|${c}" ${have.has(c)?'':'disabled'}>${c}</button>`).join(''):'';
   let h='',last='';
   for(const sh of shows){if(by==='az'&&L(sh.title)!==last){last=L(sh.title);h+=`<div class="lh" id="l-${k}-${last==='#'?'num':last}">${last}</div>`}h+=showHTML(k,sh)}
@@ -560,6 +566,8 @@ document.addEventListener('click',ev=>{
    case'min':minWin(arg);break;
    case'max':{const el=W[arg];if(el.dataset.m){el.style.cssText=el.dataset.m;delete el.dataset.m}else{el.dataset.m=el.style.cssText;Object.assign(el.style,{left:'10px',top:'40px',width:'calc(100vw - 20px)',height:'calc(100vh - 110px)'})}break}
    case'lb':{const i=$('#lb img');i.src=a.src;$('#lb').classList.add('on');break}
+   case'master':{const L=LS[p[0]];L.master=L.master&&L.master.toLowerCase()===p[1].toLowerCase()?'':p[1];paintLib(p[0]);$('#mn-'+p[0]).scrollTop=0;break}
+   case'nomaster':LS[arg].master='';paintLib(arg);break;
    case'sort':LS[p[0]].sort=p[1];re(p[0]);break;
    case'flt':LS[p[0]].flt=p[1];re(p[0]);break;
    case'ft':{const s=LS[p[0]].ft;s.has(p[1])?s.delete(p[1]):s.add(p[1]);re(p[0]);break}
@@ -591,21 +599,25 @@ const applyIcons=()=>document.querySelectorAll('#ics .ic,.hd').forEach(el=>{cons
 addEventListener('resize',applyIcons);
 document.addEventListener('pointerdown',e=>{
   const el=e.target.closest('#ics .ic,.hd');if(!el||innerWidth<=760||e.button)return;
-  const id=el.dataset.open,p0=IPOS[id]||DEF[id]||[0,0],r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moved=false;
+  const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1,id=el.dataset.open,p0=IPOS[id]||DEF[id]||[0,0],r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY;let moved=false;
   const mv=m=>{let dx=m.clientX-sx,dy=m.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
     if(!moved){moved=true;el.classList.add('dragging')}
     dx=Math.max(-r.left,Math.min(innerWidth-r.right,dx));dy=Math.max(34-r.top,Math.min(innerHeight-90-r.bottom,dy));
-    IPOS[id]=[p0[0]+dx,p0[1]+dy];el.style.translate=`${IPOS[id][0]}px ${IPOS[id][1]}px`},
+    IPOS[id]=[p0[0]+dx/z,p0[1]+dy/z];el.style.translate=`${IPOS[id][0]}px ${IPOS[id][1]}px`},
   up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);
     if(moved){el.classList.remove('dragging');
       const h=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',h,true);setTimeout(()=>removeEventListener('click',h,true),60)}};   // a drag must not "click" the icon
   addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+/* ============ SCALE THE DESKTOP TO THE SCREEN ============ */
+// 1 on big screens (like your 4K monitor); smaller on laptops so the hero, cards, icons and widgets all fit without overlapping the dock
+function fitDesk(){const z=innerWidth<=760?1:Math.max(.6,Math.min(1,(innerHeight-210)/860,(innerWidth/2-38)/722));document.documentElement.style.setProperty('--z',z.toFixed(3))}
+addEventListener('resize',fitDesk);
 /* ============ BOOT ============ */
 (async()=>{
   const[s,v,a,w,r]=await Promise.all(['site','videos','audios','wishlist','rules'].map(load));
   D.site=parseSite(s);D.rules=r;D.collection=merge(parseShows(v,'video'),parseShows(a,'audio'));D.wishlist=merge(parseShows(w,'video'));
   document.fonts&&document.fonts.ready.then(()=>Object.keys(W).forEach(fit));
-  buildDesk();applyIcons();$('#rqb').textContent=`Request List (${REQ.length})`;
+  fitDesk();buildDesk();applyIcons();$('#rqb').textContent=`Request List (${REQ.length})`;
 })();
 </script>
 </body>
