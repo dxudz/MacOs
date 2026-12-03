@@ -326,6 +326,7 @@ button.ch2{cursor:pointer}
 // If a doc fails to load, the site falls back to the local copy in /data.
 const DOCS={site:'',videos:'',audios:'',wishlist:'',rules:''};
 const LOCAL=k=>`data/${k}.txt`;
+const COVER_TAGS=['cover'];   // the tag you give your covers in Cloudinary (a tag lists up to 1000 images; add 'cover2' etc. beyond that)
 const COVERS='https://res.cloudinary.com/possum/image/upload/';   // Cloudinary. Cover filename = the show's "cover:" field, or the title as a slug + .jpg (e.g. the-book-of-mormon.jpg). To go back to GitHub use 'covers/'
 
 /* ============ HELPERS ============ */
@@ -399,7 +400,7 @@ function parseShows(t,kind){const shows=[];let cur=kind;
     if(!ls.length)continue;
     const e={kind:cur,i:UID++,tags:[],nft:0},sh={title:ls.shift(),entries:[e]};let last=null,info=false;
     for(const l of ls){let m;
-      if(m=/^(cast|notes|more details|added):\s*(.*)$/i.exec(l)){last=m[1].toLowerCase().replace('more details','details');e[last]=m[2]}
+      if(m=/^(cast|notes|more details|added|cover):\s*(.*)$/i.exec(l)){const f=m[1].toLowerCase().replace('more details','details');if(f==='cover'){sh.cover=m[2].trim();last=null}else{last=f;e[f]=m[2]}}
       else if(/^https?:\/\//i.test(l))e.encora=l;
       else if(!info&&l.includes('|')){info=true;last=null;const p=l.split('|').map(x=>x.trim());
         e.venue=p[0]||'';const pd=pDate(p[1]);e.date=pd?pd.txt:(p[1]||'');e.dk=pd?pd.k:null;e.master=p[2]||'';
@@ -418,7 +419,19 @@ for(const k in LS)LS[k]={sort:'az',flt:'all',ft:new Set,subs:0,nft:0,q:'',c:new 
 let REQ=[];try{REQ=JSON.parse(localStorage.getItem('req')||'[]')}catch{}
 const ek=(sh,e)=>[sh.title,e.date,e.format].join('|');
 const saveReq=()=>{try{localStorage.setItem('req',JSON.stringify(REQ))}catch{};$('#rqb').textContent=`Request List (${REQ.length})`;paintWin('request')};
-const coverSrc=sh=>COVERS+(sh.cover||slug(sh.title)+'.jpg');
+// Optional per-show line in your data:  Cover: v1796162050   (the version number from the image's Cloudinary URL -> every browser fetches the new image at once)
+//                                       Cover: other-name.jpg  (use a differently named file)   · both can be combined
+// Versions are looked up automatically from Cloudinary (see COVER_TAGS), so replaced covers refresh by themselves.
+// A manual "Cover: v1796162050" line in your data still wins, if you ever want to force one.
+let CVER={};   // image name -> current Cloudinary version
+async function loadCoverVersions(){
+  if(!/res\.cloudinary\.com/.test(COVERS)||!COVER_TAGS.length)return;
+  const base=COVERS.replace(/\/image\/upload\/.*$/,'/image/list/');
+  await Promise.all(COVER_TAGS.map(async t=>{try{const r=await fetch(base+t+'.json');if(!r.ok)return;const j=await r.json();
+    for(const x of (Array.isArray(j)?j:j.resources||[]))CVER[x.public_id]=x.version}catch{}}))}
+const coverSrc=sh=>{let v='',f='';for(const x of (sh.cover||'').split(/\s+/).filter(Boolean))/^v\d{6,}$/i.test(x)?v=x.toLowerCase():f=x;
+  const name=f||slug(sh.title)+'.jpg';if(!v){const ver=CVER[name.replace(/\.[a-z0-9]+$/i,'')];if(ver)v='v'+ver}
+  return COVERS+(v?v+'/':'')+name};
 const coverEl=(sh,cls='cv')=>`<img class="${cls}" src="${esc(coverSrc(sh))}" alt="${esc(sh.title)} cover" data-act="lb" onerror="this.outerHTML='<div class=&quot;${cls}&quot;>${esc(sh.title.slice(0,2))}</div>'">`;
 /* ============ DESKTOP ============ */
 const GL={
@@ -660,9 +673,11 @@ function fitDesk(){const z=innerWidth<=760?1:Math.max(.6,Math.min(1,(innerHeight
 addEventListener('resize',fitDesk);
 /* ============ BOOT ============ */
 (async()=>{
+  const cvp=loadCoverVersions();
   const[s,v,a,w,r]=await Promise.all(['site','videos','audios','wishlist','rules'].map(load));
   D.site=parseSite(s);D.rules=r;D.collection=merge(parseShows(v,'video'),parseShows(a,'audio'));D.wishlist=merge(parseShows(w,'video'));
   document.fonts&&document.fonts.ready.then(()=>Object.keys(W).forEach(fit));
+  await Promise.race([cvp,new Promise(r=>setTimeout(r,2500))]);   // wait briefly for cover versions, never block the page
   fitDesk();buildDesk();applyIcons();$('#rqb').textContent=`Request List (${REQ.length})`;
 })();
 </script>
