@@ -445,10 +445,15 @@ function statusInfo(){const v=(D.site.status||'').toLowerCase();
   if(/\bclos/.test(v))return{label:'Closed for Trades',cls:'off'};
   if(/\blimit/.test(v))return{label:'Limited Trades',cls:'lim'};
   return{label:'Open for Trades',cls:''}}
+// "Updated on" = the newest "Added:" date among your COLLECTION recordings (videos + audios, never the wishlist).
+// If no recording has an "Added:" line it falls back to "updated:" in site.txt, so that line is optional now.
+function siteUpdated(){let best=null;
+  for(const sh of D.collection)for(const e of sh.entries){if(!e.added)continue;const p=pDate(e.added);if(p&&(!best||p.k>best.k))best=p}
+  return best?best.txt:(D.site.updated||'')}
 function buildDesk(){const s=D.site,c=D.collection.flatMap(x=>x.entries),w=D.wishlist.flatMap(x=>x.entries);
   const st=statusInfo();
   document.title=s.title||'Collection';$('#nm').textContent=s.name||'';
-  $('#h1').textContent=(s.name||'')+'’s';$('#upd').textContent=s.updated?'UPDATED ON '+s.updated.toUpperCase():'';
+  $('#h1').textContent=(s.name||'')+'’s';const up=siteUpdated();$('#upd').textContent=up?'UPDATED ON '+up.toUpperCase():'';
   $('#wel').innerHTML=s.welcome?s.welcome.split('||').map(p=>`<p>${esc(p)}</p>`).join(''):'';
   $('#bst').innerHTML=`<i class="dot ${st.cls}" style="display:inline-block;width:8px;height:8px;margin-right:6px"></i>${st.label}`;
   $('#sd').className='dot '+st.cls;$('#st').textContent=st.label;
@@ -582,7 +587,7 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   $('#sb-'+k).innerHTML=`<div class="sbt"><h6>SORT BY</h6>${so.map(([a,l])=>B(`sort:${k}|${a}`,l,by===a,null,II[a])).join('')}${k==='collection'?B(`subs:${k}`,'Has subtitles',s.subs,null,II.subs)+B(`nft:${k}`,'Remove NFTs',s.nft,null,II.nft):''}
    ${fts.length?`<h6>FILETYPES</h6><div>${fts.map(x=>`<button class="ch ${s.ft.has(x)?'on':''}" data-act="ft:${k}|${x}">${x}<span>${fc[x]}</span></button>`).join('')}</div>`:''}
    <h6>FILTER</h6>${B(`flt:${k}|all`,'All Shows',s.flt==='all',flat.length,II.all)}${B(`flt:${k}|video`,'Videos',s.flt==='video',cnt(e=>e.kind!=='audio'),II.video)}${B(`flt:${k}|audio`,'Audios',s.flt==='audio',cnt(e=>e.kind==='audio'),II.audio)}
-   </div><div class="sbf">${D.site['notes_'+k]?`<div class="nt"><b>My Notes</b> ${esc(D.site['notes_'+k])}</div>`:''}<div class="st"><i class="dot ${statusInfo().cls}"></i>${statusInfo().label}</div>${D.site.updated?`<div class="lu">Last updated on ${esc(D.site.updated)}</div>`:''}</div>`;
+   </div><div class="sbf">${D.site['notes_'+k]?`<div class="nt"><b>My Notes</b> ${esc(D.site['notes_'+k])}</div>`:''}<div class="st"><i class="dot ${statusInfo().cls}"></i>${statusInfo().label}</div>${siteUpdated()?`<div class="lu">Last updated on ${esc(siteUpdated())}</div>`:''}</div>`;
   const nrec=shows.reduce((a,x)=>a+x.entries.length,0);
   $('#hd-'+k).textContent=s.master?`Master: ${s.master} · ${nrec} recording${nrec==1?'':'s'}`:({all:'All Shows',video:'Videos',audio:'Audios'})[s.flt];$('#cm-'+k).hidden=!s.master;
   $('#lt-'+k).innerHTML=by==='az'?['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button data-act="jump:${k}|${c}" ${have.has(c)?'':'disabled'}>${c}</button>`).join(''):'';
@@ -597,7 +602,7 @@ function vContact(){const s=D.site;return`<div class="pad"><div class="who"><img
 function vRules(){const ls=D.rules.split('\n').map(x=>x.trim()).filter(Boolean),t=ls.shift()||'Rules',li=[],o=[];
   for(const l of ls){if(/^[-•*]\s/.test(l))li.push(`<li>${esc(l.slice(2))}</li>`);else{if(li.length)o.push(`<ul>${li.splice(0).join('')}</ul>`);o.push(`<p>${esc(l)}</p>`)}}
   if(li.length)o.push(`<ul>${li.join('')}</ul>`);
-  return`<div class="pad"><p class="dt">${esc(D.site.updated||'')}</p><h1>${esc(t)}</h1>${o.join('')}</div>`}
+  return`<div class="pad"><p class="dt">${esc(siteUpdated())}</p><h1>${esc(t)}</h1>${o.join('')}</div>`}
 function vRequest(){const f=(id,l,ph,t='input')=>`<label for="${id}">${l}</label><${t} id="${id}" placeholder="${ph}"${t==='input'?'':''}>${t==='textarea'?'</textarea>':''}`;
   return`<div class="pad"><div class="hh"><h1>Request <i>list</i></h1><button class="pill" data-act="cpall">Copy all</button></div>
   ${REQ.length?REQ.map((r,i)=>`<div class="rq">${r.cover?`<img src="${esc(r.cover)}" alt="" onerror="this.style.visibility='hidden'">`:''}<div><b>${esc(r.title)}</b><small>${esc(r.line)}</small></div><button data-act="rm:${i}" aria-label="Remove">✕</button></div>`).join(''):'<p>Nothing here yet. Press “+ Request” on any recording in the Collection.</p>'}
