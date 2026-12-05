@@ -20,8 +20,8 @@ button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 html{color-scheme:dark}
 #desk{position:fixed;inset:0;overflow:hidden;background:#222}
-#desk:after{content:"";position:absolute;inset:-5%;z-index:0;background:url(source/background.jpg) center/cover;animation:bgdrift 45s ease-in-out infinite alternate}
-@keyframes bgdrift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.1) translate(-1.8%,1.2%)}}
+#desk:after{content:"";position:absolute;inset:-14%;z-index:0;background:url(source/background.jpg) center/cover;animation:bgdrift 24s ease-in-out infinite alternate}
+@keyframes bgdrift{from{transform:scale(1.04) translate(3%,-2%) rotate(-.4deg)}to{transform:scale(1.2) translate(-4%,3%) rotate(.5deg)}}
 #desk:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,12,30,.5),rgba(38,28,72,.5))}
 #bar{position:fixed;top:0;left:0;right:0;height:30px;z-index:900;display:flex;align-items:center;gap:22px;padding:0 24px;background:rgba(255,255,255,.07);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px;font-weight:500}
 #bar b{font-weight:800}#bar .sp{flex:1}#bar button{opacity:.92}#bar button:hover{opacity:1;text-decoration:underline}#bar #rqb{font-weight:700}
@@ -31,8 +31,8 @@ html{color-scheme:dark}
 .dots{display:flex;gap:8px}.dots i,.d{width:13px;height:13px;border-radius:50%;display:block}
 .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
 .hero{position:relative;overflow:hidden;isolation:isolate;border-radius:52px;padding:58px 38px 36px}
-.hero:before{content:"";position:absolute;inset:-24px;z-index:-2;background:url(source/header.jpg) center/cover;filter:blur(3px) saturate(1.25);animation:drift 26s ease-in-out infinite alternate}
-@keyframes drift{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.15) translate(-2.5%,-2%)}}
+.hero:before{content:"";position:absolute;inset:-60px;z-index:-2;background:url(source/header.jpg) center/cover;filter:blur(3px) saturate(1.25);animation:drift 13s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.06) translate(3%,2%)}to{transform:scale(1.26) translate(-5%,-4%)}}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,18,34,.3),rgba(20,18,34,.72))}
 .hero .dots{position:absolute;top:22px;left:28px}
 .hero .ttl{position:absolute;top:20px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:#fff;pointer-events:none}
@@ -299,6 +299,17 @@ button.ch2{cursor:pointer}
 /* ---- v11 ---- */
 #stage{scrollbar-width:none}#stage::-webkit-scrollbar{display:none}
 .show header>div{cursor:pointer}
+/* ---- v12: "Also looking for" ---- */
+.wish{margin:16px 0 18px;padding:18px 22px 8px;border-radius:30px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.13)}
+.wish header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wish h3{font:italic 700 26px var(--serif);cursor:pointer}
+.wish .wl{list-style:none;margin:10px 0 12px;padding:0;columns:2;column-gap:40px}
+.wish .wl li{position:relative;padding:5px 0 5px 18px;font-size:15px;line-height:1.4;break-inside:avoid}
+.wish .wl li:before{content:"";position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:#a5b85a}
+.wish.c .wl{display:none}.wish.c{padding-bottom:18px}.wish.c .tg{transform:rotate(180deg)}
+.res.in .wish{animation:rise .6s .12s cubic-bezier(.2,.8,.2,1) backwards}
+@media(hover:hover){.wish.c .tg:hover{transform:rotate(180deg) scale(1.1)}}
+@media(max-width:760px){.wish .wl{columns:1}}
 </style>
 </head>
 <body>
@@ -372,6 +383,10 @@ function parseSite(t){const o={about:[],track:[]};
   for(const l of t.split('\n')){const m=/^([\w]+):\s*(.*)$/.exec(l.trim());if(!m)continue;const k=m[1].toLowerCase();
     if(k==='about')o.about.push(m[2]);else if(k==='track'){const[a,b,c,d]=m[2].split('|').map(x=>x.trim());o.track.push({title:a,artist:b,cover:c,url:d})}else o[k]=m[2]}
   return o}
+// Bullet lines ("- The Book of Mormon (any cast)") in the wishlist are the vague wishes -> "Also looking for" card
+function splitWishes(t){const wishes=[];
+  const rest=t.split('\n').filter(l=>{const m=/^\s*[-•*]\s+(.+)$/.exec(l);if(m){wishes.push(m[1].trim());return false}return true}).join('\n');
+  return{wishes,rest}}
 // videos/audios/wishlist: blank line between recordings. Line 1 = title, then (any order, all optional):
 //   flag lines ("Never Gift", "NFT until <date>", "Subtitles (en)"), "Location | Month Year | Master | Format (Res), Size",
 //   "Cast:", "Notes:", "More Details:", "Added:", and an Encora URL. Lines starting with // are ignored.
@@ -417,7 +432,7 @@ function merge(...lists){const m=new Map();
   for(const sh of lists.flat()){const k=sh.title.toLowerCase();if(!m.has(k))m.set(k,{...sh,entries:[]});const t=m.get(k);t.type||=sh.type;t.cover||=sh.cover;t.entries.push(...sh.entries)}
   return[...m.values()]}
 /* ============ STATE ============ */
-const D={site:{about:[],track:[]},collection:[],wishlist:[],rules:''};
+const D={site:{about:[],track:[]},collection:[],wishlist:[],wishes:[],rules:''};
 const LS={collection:{},wishlist:{}};
 for(const k in LS)LS[k]={sort:'az',flt:'all',ft:new Set,subs:0,nft:0,q:'',c:new Set,master:''};
 let REQ=[];try{REQ=JSON.parse(localStorage.getItem('req')||'[]')}catch{}
@@ -594,9 +609,12 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   const nrec=shows.reduce((a,x)=>a+x.entries.length,0);
   $('#hd-'+k).textContent=s.master?`Master: ${s.master} · ${nrec} recording${nrec==1?'':'s'}`:({all:'All Shows',video:'Videos',audio:'Audios'})[s.flt];$('#cm-'+k).hidden=!s.master;
   $('#lt-'+k).innerHTML=by==='az'?['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button data-act="jump:${k}|${c}" ${have.has(c)?'':'disabled'}>${c}</button>`).join(''):'';
+  let wh='';
+  if(k==='wishlist'&&D.wishes.length&&!s.master){const q=(s.q||'').toLowerCase().split(/\s+/).filter(Boolean),ws=D.wishes.filter(x=>q.every(w=>x.toLowerCase().includes(w)));
+    if(ws.length)wh=`<section class="wish${s.wc?' c':''}"><header><h3>Also looking for</h3><button class="tg" data-act="wtog" aria-label="Collapse"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><ul class="wl">${ws.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`}
   let h='',last='';
   for(const sh of shows){if(by==='az'&&L(sh.title)!==last){last=L(sh.title);h+=`<div class="lh" id="l-${k}-${last==='#'?'num':last}">${last}</div>`}h+=showHTML(k,sh)}
-  $('#rs-'+k).innerHTML=h||'<p class="dt" style="margin-top:30px">No shows match. Try clearing a filter.</p>';$('#mn-'+k).style.setProperty('--hh',$('#mh-'+k).offsetHeight+'px')}
+  $('#rs-'+k).innerHTML=(wh+h)||'<p class="dt" style="margin-top:30px">No shows match. Try clearing a filter.</p>';$('#mn-'+k).style.setProperty('--hh',$('#mh-'+k).offsetHeight+'px')}
 const find=(k,t,id)=>{const sh=D[k].find(x=>x.title===t);return[sh,sh.entries.find(e=>e.kind+e.i===id)]};
 /* ============ SMALL WINDOWS ============ */
 function vContact(){const s=D.site;return`<div class="pad"><div class="who"><img src="source/profile-picture.jpg" alt=""><div><h2>${esc(s.name)}</h2><span class="pill"><i class="dot ${statusInfo().cls}" style="display:inline-block;width:7px;height:7px;margin-right:6px"></i>${statusInfo().label}</span></div></div>
@@ -624,6 +642,7 @@ document.addEventListener('click',ev=>{
     if(w.dataset.min)restoreWin(id);else if(+w.style.zIndex>=top)minWin(id);else w.style.zIndex=++Z;return}
     // (hidden -> show · in front -> minimize · behind others -> bring to front)
    const dt=o.closest('#dock')&&(o.querySelector('img')||o.querySelector('.tl'));if(dt){dt.classList.remove('bn');void dt.offsetWidth;dt.classList.add('bn')}openWin(o.dataset.open,{currentTarget:o});return}
+  const wt=ev.target.closest('.wish header h3');if(wt){wt.closest('header').querySelector('.tg').click();return}
   const hdr=ev.target.closest('.show header > div');if(hdr&&!ev.target.closest('[data-act]')){hdr.closest('header').querySelector('.tg').click();return}
   const a=ev.target.closest('[data-act]');if(!a)return;const[act,arg=''] = [a.dataset.act.split(':')[0],a.dataset.act.slice(a.dataset.act.indexOf(':')+1)],p=arg.split('|');
   const re=k=>paintLib(k);
@@ -634,6 +653,7 @@ document.addEventListener('click',ev=>{
    case'lb':{const i=$('#lb img');i.src=a.src;$('#lb').classList.add('on');break}
    case'master':{const L=LS[p[0]];L.master=L.master&&L.master.toLowerCase()===p[1].toLowerCase()?'':p[1];paintLib(p[0]);$('#mn-'+p[0]).scrollTop=0;break}
    case'nomaster':LS[arg].master='';paintLib(arg);break;
+   case'wtog':{LS.wishlist.wc=!LS.wishlist.wc;a.closest('.wish').classList.toggle('c');break}
    case'sort':LS[p[0]].sort=p[1];re(p[0]);break;
    case'flt':LS[p[0]].flt=p[1];re(p[0]);break;
    case'ft':{const s=LS[p[0]].ft;s.has(p[1])?s.delete(p[1]):s.add(p[1]);re(p[0]);break}
@@ -682,7 +702,7 @@ addEventListener('resize',fitDesk);
 (async()=>{
   const cvp=loadCoverVersions();
   const[s,v,a,w,r]=await Promise.all(['site','videos','audios','wishlist','rules'].map(load));
-  D.site=parseSite(s);D.rules=r;D.collection=merge(parseShows(v,'video'),parseShows(a,'audio'));D.wishlist=merge(parseShows(w,'video'));
+  D.site=parseSite(s);D.rules=r;D.collection=merge(parseShows(v,'video'),parseShows(a,'audio'));const ws=splitWishes(w);D.wishes=ws.wishes;D.wishlist=merge(parseShows(ws.rest,'video'));
   document.fonts&&document.fonts.ready.then(()=>Object.keys(W).forEach(fit));
   await Promise.race([cvp,new Promise(r=>setTimeout(r,2500))]);   // wait briefly for cover versions, never block the page
   fitDesk();buildDesk();applyIcons();$('#rqb').textContent=`Request List (${REQ.length})`;
