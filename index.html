@@ -20,8 +20,8 @@ button{background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 html{color-scheme:dark}
 #desk{position:fixed;inset:0;overflow:hidden;background:#222}
-#desk:after{content:"";position:absolute;inset:-14%;z-index:0;background:url(source/background.jpg) center/cover;animation:bgdrift 24s ease-in-out infinite alternate}
-@keyframes bgdrift{from{transform:scale(1.04) translate(3%,-2%) rotate(-.4deg)}to{transform:scale(1.2) translate(-4%,3%) rotate(.5deg)}}
+#desk:after{content:"";position:absolute;inset:-14%;z-index:0;background:url(source/background.jpg) center/cover;animation:bgdrift 34s ease-in-out infinite alternate}
+@keyframes bgdrift{from{transform:scale(1.03) translate(1.8%,-1.2%)}to{transform:scale(1.13) translate(-2.6%,2%)}}
 #desk:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,12,30,.5),rgba(38,28,72,.5))}
 #bar{position:fixed;top:0;left:0;right:0;height:30px;z-index:900;display:flex;align-items:center;gap:22px;padding:0 24px;background:rgba(255,255,255,.07);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px;font-weight:500}
 #bar b{font-weight:800}#bar .sp{flex:1}#bar button{opacity:.92}#bar button:hover{opacity:1;text-decoration:underline}#bar #rqb{font-weight:700}
@@ -31,8 +31,8 @@ html{color-scheme:dark}
 .dots{display:flex;gap:8px}.dots i,.d{width:13px;height:13px;border-radius:50%;display:block}
 .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
 .hero{position:relative;overflow:hidden;isolation:isolate;border-radius:52px;padding:58px 38px 36px}
-.hero:before{content:"";position:absolute;inset:-60px;z-index:-2;background:url(source/header.jpg) center/cover;filter:blur(3px) saturate(1.25);animation:drift 13s ease-in-out infinite alternate}
-@keyframes drift{from{transform:scale(1.06) translate(3%,2%)}to{transform:scale(1.26) translate(-5%,-4%)}}
+.hero:before{content:"";position:absolute;inset:-60px;z-index:-2;background:url(source/header.jpg) center/cover;filter:blur(3px) saturate(1.25);animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.05) translate(2%,1.5%)}to{transform:scale(1.17) translate(-3%,-2.5%)}}
 .hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(20,18,34,.3),rgba(20,18,34,.72))}
 .hero .dots{position:absolute;top:22px;left:28px}
 .hero .ttl{position:absolute;top:20px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:#fff;pointer-events:none}
@@ -103,7 +103,7 @@ html{color-scheme:dark}
 @keyframes drop{from{opacity:0;transform:translateY(-32px)}}
 .mh>input{position:relative;left:calc(-1 * clamp(0px,(100% - 480px) / 2,100px));display:block;margin:2px auto 14px;width:min(480px,100%);height:34px;padding:0 16px;border-radius:17px;background:rgba(255,255,255,.08);border:1px solid var(--line);transition:margin .3s,height .3s}
 .mh.sc{background:rgba(28,28,32,.78);border-color:var(--line);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.mh.sc>input{margin-bottom:8px;height:30px}.mh.sc .hh h2{font-size:15px}.mh.sc .lt{margin-top:2px}
+
 .hh{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hh h2{font:700 22px var(--sans);transition:font-size .3s}
 .lt{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:8px 0 2px;font-size:12.5px;font-weight:700;transition:margin .3s}
@@ -299,7 +299,7 @@ button.ch2{cursor:pointer}
 /* ---- v11 ---- */
 #stage{scrollbar-width:none}#stage::-webkit-scrollbar{display:none}
 .show header>div{cursor:pointer}
-/* ---- v12: "Also looking for" ---- */
+/* ---- v12: "Vague Wants" ---- */
 .wish{margin:16px 0 18px;padding:18px 22px 8px;border-radius:30px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.13)}
 .wish header{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .wish h3{font:italic 700 26px var(--serif);cursor:pointer}
@@ -310,6 +310,9 @@ button.ch2{cursor:pointer}
 .res.in .wish{animation:rise .6s .12s cubic-bezier(.2,.8,.2,1) backwards}
 @media(hover:hover){.wish.c .tg:hover{transform:rotate(180deg) scale(1.1)}}
 @media(max-width:760px){.wish .wl{columns:1}}
+/* ---- v13 ---- */
+#mus img[data-act=lb]{cursor:zoom-in;transition:transform .2s}
+@media(hover:hover){#mus img[data-act=lb]:hover{transform:scale(1.08)}}
 </style>
 </head>
 <body>
@@ -383,7 +386,7 @@ function parseSite(t){const o={about:[],track:[]};
   for(const l of t.split('\n')){const m=/^([\w]+):\s*(.*)$/.exec(l.trim());if(!m)continue;const k=m[1].toLowerCase();
     if(k==='about')o.about.push(m[2]);else if(k==='track'){const[a,b,c,d]=m[2].split('|').map(x=>x.trim());o.track.push({title:a,artist:b,cover:c,url:d})}else o[k]=m[2]}
   return o}
-// Bullet lines ("- The Book of Mormon (any cast)") in the wishlist are the vague wishes -> "Also looking for" card
+// Bullet lines ("- The Book of Mormon (any cast)") in the wishlist are the vague wishes -> "Vague Wants" card
 function splitWishes(t){const wishes=[];
   const rest=t.split('\n').filter(l=>{const m=/^\s*[-•*]\s+(.+)$/.exec(l);if(m){wishes.push(m[1].trim());return false}return true}).join('\n');
   return{wishes,rest}}
@@ -493,10 +496,10 @@ const ico=(k,f)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="${f?'cur
 const mm=x=>isFinite(x)?Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'):'–:––';
 function buildMusic(){const t=D.site.track;if(!t.length){$('#mus').hidden=true;return}
   const c=t[T],nx=[1,2,3].map(i=>(T+i)%t.length).filter((v,i,a)=>v!==T&&a.indexOf(v)===i),fv=FAV.has(c.title);
-  $('#mus').innerHTML=`<div class="now"><img src="source/${esc(c.cover||'')}" alt=""><div><b>${esc(c.title)}</b><span>${esc(c.artist||'')}</span></div></div>
+  $('#mus').innerHTML=`<div class="now"><img data-act="lb" src="source/${esc(c.cover||'')}" alt="Album cover"><div><b>${esc(c.title)}</b><span>${esc(c.artist||'')}</span></div></div>
   <div class="pr"><span id="t1">${mm(au.currentTime||0)}</span><div class="prog"><i id="pg"></i></div><span id="t2">${mm(au.duration)}</span></div>
   <div class="ctl"><button class="${fv?'on':''}" data-act="star" aria-label="Favorite">${ico('star',fv)}</button><button data-act="prev" aria-label="Previous">${ico('prev')}</button><button class="pl" data-act="play" aria-label="Play or pause">${ico(au.paused?'play':'pause',1)}</button><button data-act="next" aria-label="Next">${ico('next')}</button><button data-act="list" aria-label="Show or hide playing next">${ico('list')}</button></div>
-  <div class="pn">Playing next</div><div class="nxw">${nx.map(i=>`<button class="nx" data-act="trk:${i}"><img src="source/${esc(t[i].cover||'')}" alt=""><div><b>${esc(t[i].title)}</b><span>${esc(t[i].artist||'')}</span></div></button>`).join('')}</div>`;
+  <div class="pn">Playing next</div><div class="nxw">${nx.map(i=>`<button class="nx" data-act="trk:${i}"><img data-act="lb" src="source/${esc(t[i].cover||'')}" alt="Album cover"><div><b>${esc(t[i].title)}</b><span>${esc(t[i].artist||'')}</span></div></button>`).join('')}</div>`;
   if(au.dataset.i!=T){au.pause();au.src=c.url||'';au.dataset.i=T}au.ontimeupdate()}
 au.ontimeupdate=()=>{const p=$('#pg');if(p&&au.duration){p.style.width=au.currentTime/au.duration*100+'%';$('#t1').textContent=mm(au.currentTime);$('#t2').textContent=mm(au.duration)}};
 au.onplay=au.onpause=buildMusic;
@@ -611,7 +614,7 @@ function paintLib(k){const s=LS[k],all=D[k],flat=all.flatMap(x=>x.entries);
   $('#lt-'+k).innerHTML=by==='az'?['#',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c=>`<button data-act="jump:${k}|${c}" ${have.has(c)?'':'disabled'}>${c}</button>`).join(''):'';
   let wh='';
   if(k==='wishlist'&&D.wishes.length&&!s.master){const q=(s.q||'').toLowerCase().split(/\s+/).filter(Boolean),ws=D.wishes.filter(x=>q.every(w=>x.toLowerCase().includes(w)));
-    if(ws.length)wh=`<section class="wish${s.wc?' c':''}"><header><h3>Also looking for</h3><button class="tg" data-act="wtog" aria-label="Collapse"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><ul class="wl">${ws.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`}
+    if(ws.length)wh=`<section class="wish${s.wc?' c':''}"><header><h3>Vague Wants</h3><button class="tg" data-act="wtog" aria-label="Collapse"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></header><ul class="wl">${ws.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`}
   let h='',last='';
   for(const sh of shows){if(by==='az'&&L(sh.title)!==last){last=L(sh.title);h+=`<div class="lh" id="l-${k}-${last==='#'?'num':last}">${last}</div>`}h+=showHTML(k,sh)}
   $('#rs-'+k).innerHTML=(wh+h)||'<p class="dt" style="margin-top:30px">No shows match. Try clearing a filter.</p>';$('#mn-'+k).style.setProperty('--hh',$('#mh-'+k).offsetHeight+'px')}
