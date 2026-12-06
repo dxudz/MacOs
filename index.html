@@ -313,6 +313,7 @@ button.ch2{cursor:pointer}
 /* ---- v13 ---- */
 #mus img[data-act=lb]{cursor:zoom-in;transition:transform .2s}
 @media(hover:hover){#mus img[data-act=lb]:hover{transform:scale(1.08)}}
+.box a{color:#a5b85a;text-decoration:underline;text-underline-offset:3px}.rqinfo p{margin:8px 0}
 </style>
 </head>
 <body>
@@ -627,11 +628,15 @@ function vRules(){const ls=D.rules.split('\n').map(x=>x.trim()).filter(Boolean),
   for(const l of ls){if(/^[-•*]\s/.test(l))li.push(`<li>${esc(l.slice(2))}</li>`);else{if(li.length)o.push(`<ul>${li.splice(0).join('')}</ul>`);o.push(`<p>${esc(l)}</p>`)}}
   if(li.length)o.push(`<ul>${li.join('')}</ul>`);
   return`<div class="pad"><p class="dt">${esc(siteUpdated())}</p><h1>${esc(t)}</h1>${o.join('')}</div>`}
-function vRequest(){const f=(id,l,ph,t='input')=>`<label for="${id}">${l}</label><${t} id="${id}" placeholder="${ph}"${t==='input'?'':''}>${t==='textarea'?'</textarea>':''}`;
+// The how-to text lives in your Google Doc (data tab, "# Site" section) as one line:  request_text: paragraph one||paragraph two
+// {email} becomes a clickable mailto link to your "email:" line.
+const DEFAULT_REQUEST_TEXT='';   // intentionally empty: the real text lives in your Google Doc (request_text:). If it's missing, the box is hidden.
+function requestText(){const em=D.site.email||'',link=em?`<a href="mailto:${esc(em)}?subject=${encodeURIComponent('Trade request')}">${esc(em)}</a>`:'my email';
+  return(D.site.request_text||DEFAULT_REQUEST_TEXT).split('||').map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p).replace(/\{email\}/gi,link)}</p>`).join('')}
+function vRequest(){
   return`<div class="pad"><div class="hh"><h1>Request <i>list</i></h1><button class="pill" data-act="cpall">Copy all</button></div>
   ${REQ.length?REQ.map((r,i)=>`<div class="rq">${r.cover?`<img src="${esc(r.cover)}" alt="" onerror="this.style.visibility='hidden'">`:''}<div><b>${esc(r.title)}</b><small>${esc(r.line)}</small></div><button data-act="rm:${i}" aria-label="Remove">✕</button></div>`).join(''):'<p>Nothing here yet. Press “+ Request” on any recording in the Collection.</p>'}
-  ${f('rn','Your name','Your name or username')}${f('re','Your email','you@example.com')}${f('rl','Your trading list','Paste the link to your trading list here.')}${f('rm','Message','Write your message here.','textarea')}
-  <p style="margin-top:14px"><button class="btn" data-act="send">Send request</button></p></div>`}
+  ${requestText()?`<div class="box rqinfo"><h3>How to request</h3>${requestText()}</div>`:''}</div>`}
 function vDrive(){const c=D.collection.flatMap(x=>x.entries.map(e=>({...e,t:x.title}))),cap=GB(D.site.drive_total)||512,
   sum=f=>c.filter(f).reduce((n,e)=>n+GB(e.size),0),cnt=f=>c.filter(f).length,u=sum(()=>1),top=[...c].sort((a,b)=>GB(b.size)-GB(a.size)).slice(0,3);
   const row=(n,x,g)=>`<div class="fr"><i class="dot" style="width:8px;height:8px"></i>${n}<em>${x}</em><span>${g}</span></div>`;
@@ -668,9 +673,7 @@ document.addEventListener('click',ev=>{
    case'rq':{const[sh,e]=find(p[0],p[1],p[2]),key=ek(sh,e),i=REQ.findIndex(r=>r.key==key);
      i<0?REQ.push({key,title:sh.title,line:entryLine(e),text:entryText(sh,e),cover:coverSrc(sh)}):REQ.splice(i,1);saveReq();re('collection');break}
    case'rm':REQ.splice(+arg,1);saveReq();re('collection');break;
-   case'cpall':copy(REQ.map(r=>r.text||`${r.title} — ${r.line}`).join('\n'));a.textContent='Copied';setTimeout(()=>a.textContent='Copy all',1200);break;
-   case'send':{const v=id=>($('#'+id)||{}).value||'';
-     location.href=`mailto:${D.site.email||''}?subject=${encodeURIComponent('Trade request from '+(v('rn')||'a collector'))}&body=${encodeURIComponent(`Name: ${v('rn')}\nEmail: ${v('re')}\nMy list: ${v('rl')}\n\nI'd like:\n${REQ.map(r=>'- '+(r.text||r.title+' — '+r.line)).join('\n')}\n\n${v('rm')}`)}`;break}
+   case'cpall':if(!REQ.length)break;copy(REQ.map(r=>r.text||`${r.title} — ${r.line}`).join('\n'));a.textContent='Copied';setTimeout(()=>a.textContent='Copy all',1200);break;
    case'play':if(D.site.track[T].url)au.paused?au.play().catch(()=>{}):au.pause();break;case'star':{const t=D.site.track[T].title;FAV.has(t)?FAV.delete(t):FAV.add(t);buildMusic();break}case'list':$('#mus').classList.toggle('min');break;
    case'next':T=(T+1)%D.site.track.length;buildMusic();break;
    case'prev':T=(T-1+D.site.track.length)%D.site.track.length;buildMusic();break;
