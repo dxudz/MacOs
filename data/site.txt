@@ -23,6 +23,8 @@ about: While I do wish to have a collection with hundreds of shows, unfortunatel
 about: For big trades I usually prefer to do it via email but whatever works for you is fine, honestly.
 about: Mostly using Mega, Transfer.it or Google Drive. My links usually last for 7 days, but you can always tell me if you need more time :)
 
+request_text: Add the shows you want to your request list. When you are done, press "Copy all" to copy the information of each file, then send it to me by email at {email} (along with your own list).||If I’m open to trades I’ll most likely answer pretty quickly, so if it has been more than 7 days without a reply, feel free to nudge me again :)
+
 track: Wig In A Box | Hedwig And The Angry Inch | album-cover-1.jpg |
 track: Turn It Off | The Book of Mormon | album-cover-2.jpg |
 track: The Chess Game | Falsettos | album-cover-3.jpg |
