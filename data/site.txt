@@ -1,18 +1,28 @@
+// Status can be: open | closed | limited
+// Some status_text:
+// Closed for Trades: Closed for the moment. Check back later :)// Limited Trades: Trading for my wants only/Small trades only
+// Open for Trades: Requests are welcome!
+
 name: WiredPossum4
 title: WiredPossum4's Collection
 status: open
 status_text: Requests are welcome!
-welcome: Hello, welcome to my page! I've been trading since October 2026! Just a uni student with apparently too much time on my hands :)||Please check out "Contact & Rules" for more information!
+welcome: Hello, welcome to my page! I've been trading since October 2026! Just a uni student with apparently too much time on my hands :)||Please check out "Contact” and “Rules" for more information!
+
 email: wiredpossum4@gmail.com
 reddit: u/WiredPossum4
 encora: https://encora.it/traders/wiredpossum4
+
 drive_total: 500GB
 drive_note: Just keeping track :)
+
 notes_collection: I try my best to keep my list up-to-date, but some things might slip through. Please contact me if there are any errors in the file's info!
-notes_wishlist: Shows I'm still looking for. If you have one of them, I'd love to hear from you! (Full list on my encora!) Also looking for anything regarding Andrew Rannells and Christian Borle that I don't already have, as well as: THE BOOK OF MORMON (ANY CAST), WICKED W/ IDINA MENZEL OR STEPHANIE J. BLOCK, HEDWIG W/ JCM OR LENA HALL, WAITRESS W/ BETSY WOLFE, and HEDWIG ANDREW RANNELLS AUDIOS (!!!)
+notes_wishlist: Shows I'm still looking for. If you have one of them, I'd love to hear from you! (Full list on my encora!)
+
 about: While I do wish to have a collection with hundreds of shows, unfortunately I have limited storage at the moment, so all the files I’m gathering are things I am really excited about watching and having, so I might not have exactly what you’re looking for, but take a look around! Maybe you’ll find something to enjoy, I really hope you do!
-about: For big trades I usually prefer to do it via email but whatever works for you is fine, honestly
+about: For big trades I usually prefer to do it via email but whatever works for you is fine, honestly.
 about: Mostly using Mega, Transfer.it or Google Drive. My links usually last for 7 days, but you can always tell me if you need more time :)
+
 track: Wig In A Box | Hedwig And The Angry Inch | album-cover-1.jpg |
 track: Turn It Off | The Book of Mormon | album-cover-2.jpg |
 track: The Chess Game | Falsettos | album-cover-3.jpg |
