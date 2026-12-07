@@ -314,6 +314,11 @@ button.ch2{cursor:pointer}
 #mus img[data-act=lb]{cursor:zoom-in;transition:transform .2s}
 @media(hover:hover){#mus img[data-act=lb]:hover{transform:scale(1.08)}}
 .box a{color:#a5b85a;text-decoration:underline;text-underline-offset:3px}.rqinfo p{margin:8px 0}
+/* ---- v14 ---- */
+.pad h2.rh{font:700 20px var(--serif);margin:20px 0 6px}.pad h3.rh{font:700 15px var(--sans);margin:16px 0 4px;color:#a5b85a}
+.pad mark{background:rgba(255,159,46,.38);color:#fff;padding:1px 5px;border-radius:5px}
+.pad strong{font-weight:800}
+.nx .td{margin-left:auto;font-style:normal;font-size:11px;color:var(--mu);padding-left:8px}
 </style>
 </head>
 <body>
@@ -385,7 +390,7 @@ async function load(k){
 // site.txt -> "key: value" lines. Repeated keys (about:, track:) become lists.
 function parseSite(t){const o={about:[],track:[]};
   for(const l of t.split('\n')){const m=/^([\w]+):\s*(.*)$/.exec(l.trim());if(!m)continue;const k=m[1].toLowerCase();
-    if(k==='about')o.about.push(m[2]);else if(k==='track'){const[a,b,c,d]=m[2].split('|').map(x=>x.trim());o.track.push({title:a,artist:b,cover:c,url:d})}else o[k]=m[2]}
+    if(k==='about')o.about.push(m[2]);else if(k==='track'){const[a,b,c,...rest]=m[2].split('|').map(x=>x.trim());let dur='',url='';for(const x of rest){if(/^\d{1,2}:\d{2}(:\d{2})?$/.test(x))dur=x;else if(x)url=x}o.track.push({title:a,artist:b,cover:c,dur,url})}else o[k]=m[2]}
   return o}
 // Bullet lines ("- The Book of Mormon (any cast)") in the wishlist are the vague wishes -> "Vague Wants" card
 function splitWishes(t){const wishes=[];
@@ -498,9 +503,9 @@ const mm=x=>isFinite(x)?Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2
 function buildMusic(){const t=D.site.track;if(!t.length){$('#mus').hidden=true;return}
   const c=t[T],nx=[1,2,3].map(i=>(T+i)%t.length).filter((v,i,a)=>v!==T&&a.indexOf(v)===i),fv=FAV.has(c.title);
   $('#mus').innerHTML=`<div class="now"><img data-act="lb" src="source/${esc(c.cover||'')}" alt="Album cover"><div><b>${esc(c.title)}</b><span>${esc(c.artist||'')}</span></div></div>
-  <div class="pr"><span id="t1">${mm(au.currentTime||0)}</span><div class="prog"><i id="pg"></i></div><span id="t2">${mm(au.duration)}</span></div>
+  <div class="pr"><span id="t1">${mm(au.currentTime||0)}</span><div class="prog"><i id="pg"></i></div><span id="t2">${isFinite(au.duration)?mm(au.duration):(c.dur||'–:––')}</span></div>
   <div class="ctl"><button class="${fv?'on':''}" data-act="star" aria-label="Favorite">${ico('star',fv)}</button><button data-act="prev" aria-label="Previous">${ico('prev')}</button><button class="pl" data-act="play" aria-label="Play or pause">${ico(au.paused?'play':'pause',1)}</button><button data-act="next" aria-label="Next">${ico('next')}</button><button data-act="list" aria-label="Show or hide playing next">${ico('list')}</button></div>
-  <div class="pn">Playing next</div><div class="nxw">${nx.map(i=>`<button class="nx" data-act="trk:${i}"><img data-act="lb" src="source/${esc(t[i].cover||'')}" alt="Album cover"><div><b>${esc(t[i].title)}</b><span>${esc(t[i].artist||'')}</span></div></button>`).join('')}</div>`;
+  <div class="pn">Playing next</div><div class="nxw">${nx.map(i=>`<button class="nx" data-act="trk:${i}"><img data-act="lb" src="source/${esc(t[i].cover||'')}" alt="Album cover"><div><b>${esc(t[i].title)}</b><span>${esc(t[i].artist||'')}</span></div><em class="td">${esc(t[i].dur||'')}</em></button>`).join('')}</div>`;
   if(au.dataset.i!=T){au.pause();au.src=c.url||'';au.dataset.i=T}au.ontimeupdate()}
 au.ontimeupdate=()=>{const p=$('#pg');if(p&&au.duration){p.style.width=au.currentTime/au.duration*100+'%';$('#t1').textContent=mm(au.currentTime);$('#t2').textContent=mm(au.duration)}};
 au.onplay=au.onpause=buildMusic;
@@ -623,11 +628,17 @@ const find=(k,t,id)=>{const sh=D[k].find(x=>x.title===t);return[sh,sh.entries.fi
 /* ============ SMALL WINDOWS ============ */
 function vContact(){const s=D.site;return`<div class="pad"><div class="who"><img src="source/profile-picture.jpg" alt=""><div><h2>${esc(s.name)}</h2><span class="pill"><i class="dot ${statusInfo().cls}" style="display:inline-block;width:7px;height:7px;margin-right:6px"></i>${statusInfo().label}</span></div></div>
  <div class="box">${s.email?`<div class="kv"><small>email</small><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></div>`:''}${s.reddit?`<div class="kv"><small>reddit</small><a target="_blank" rel="noopener" href="https://reddit.com/${esc(s.reddit)}">${esc(s.reddit)}</a></div>`:''}${s.encora?`<div class="kv"><small>encora</small><a target="_blank" rel="noopener" href="${esc(s.encora)}">My Encora ↗</a></div>`:''}</div>
- <div class="box"><h3>About Me</h3>${s.about.map(p=>`<p>${esc(p)}</p>`).join('')}</div></div>`}
-function vRules(){const ls=D.rules.split('\n').map(x=>x.trim()).filter(Boolean),t=ls.shift()||'Rules',li=[],o=[];
-  for(const l of ls){if(/^[-•*]\s/.test(l))li.push(`<li>${esc(l.slice(2))}</li>`);else{if(li.length)o.push(`<ul>${li.splice(0).join('')}</ul>`);o.push(`<p>${esc(l)}</p>`)}}
-  if(li.length)o.push(`<ul>${li.join('')}</ul>`);
-  return`<div class="pad"><p class="dt">${esc(siteUpdated())}</p><h1>${esc(t)}</h1>${o.join('')}</div>`}
+ ${s.about.filter(x=>x.trim()).length?`<div class="box"><h3>About Me</h3>${s.about.filter(x=>x.trim()).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}</div>`}
+// Codes you can type in the Rules (data tab, "# Rules" section):
+//   **bold**   *italic*   ==highlighted==   ## Header   ### Smaller header     (a line starting with "- " is a bullet)
+const inline=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^\s*](?:[^*]*[^\s*])?)\*/g,'<em>$1</em>').replace(/==(.+?)==/g,'<mark>$1</mark>');
+function vRules(){const ls=D.rules.split('\n').map(x=>x.trim()).filter(Boolean),t=ls.shift()||'Rules',li=[],o=[],flush=()=>{if(li.length)o.push(`<ul>${li.splice(0).join('')}</ul>`)};
+  for(const l of ls){let m;
+    if(m=/^(#{2,3})\s+(.+)$/.exec(l)){flush();o.push(`<h${m[1].length} class="rh">${inline(m[2])}</h${m[1].length}>`)}
+    else if(/^[-•*]\s/.test(l))li.push(`<li>${inline(l.slice(2))}</li>`);
+    else{flush();o.push(`<p>${inline(l)}</p>`)}}
+  flush();
+  return`<div class="pad"><p class="dt">${esc(siteUpdated())}</p><h1>${inline(t)}</h1>${o.join('')}</div>`}
 // The how-to text lives in your Google Doc (data tab, "# Site" section) as one line:  request_text: paragraph one||paragraph two
 // {email} becomes a clickable mailto link to your "email:" line.
 const DEFAULT_REQUEST_TEXT='';   // intentionally empty: the real text lives in your Google Doc (request_text:). If it's missing, the box is hidden.
